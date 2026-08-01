@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lasha Data Pro - Admin Panel</title>
+<style>
+:root { --primary:#d4145a; --secondary:#6a5acd; --bg:#f5f6fa; --card:#ffffff; --text:#2b2b33; --muted:#888; }
+* { box-sizing:border-box; font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+body { margin:0; background:var(--bg); color:var(--text); }
+.hidden { display:none !important; }
+
+/* LOGIN */
+#login-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--primary),var(--secondary)); }
+.login-card { background:white; padding:40px 35px; border-radius:20px; width:100%; max-width:360px; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
+.login-card h1 { margin:0 0 4px; font-size:22px; }
+.login-card p { color:var(--muted); margin:0 0 25px; font-size:14px; }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:13px; color:#666; margin-bottom:6px; font-weight:600; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:12px; border:1.5px solid #eee; border-radius:10px; outline:none; font-size:14px; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); }
+.btn { padding:11px 18px; border:none; border-radius:10px; font-weight:600; cursor:pointer; font-size:14px; transition:opacity .2s; }
+.btn:active { opacity:.8; }
+.btn-primary { background:var(--primary); color:white; width:100%; }
+.btn-secondary { background:#eee; color:#333; }
+.btn-danger { background:#f44336; color:white; }
+.btn-success { background:#4caf50; color:white; }
+.btn-sm { padding:7px 12px; font-size:12px; }
+#login-error { color:#f44336; font-size:13px; margin-top:10px; display:none; }
+
+/* SHELL */
+#app-shell { display:none; min-height:100vh; }
+.sidebar { width:230px; background:#1c1c28; color:#cfcfe0; padding:20px 0; position:fixed; top:0; bottom:0; overflow-y:auto; }
+.sidebar h2 { color:white; padding:0 20px; margin:0 0 25px; font-size:18px; }
+.sidebar h2 span { color:var(--primary); }
+.nav-link { padding:12px 20px; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; border-left:3px solid transparent; }
+.nav-link:hover { background:rgba(255,255,255,0.05); }
+.nav-link.active { background:rgba(212,20,90,0.15); border-left-color:var(--primary); color:white; }
+.main { margin-left:230px; padding:25px 30px; width:calc(100% - 230px); }
+.topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+.topbar h1 { font-size:22px; margin:0; }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+/* CARDS / GRIDS */
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:25px; }
+.stat-card { background:var(--card); border-radius:16px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.04); }
+.stat-card .label { font-size:13px; color:var(--muted); margin-bottom:6px; }
+.stat-card .value { font-size:24px; font-weight:700; }
+.card { background:var(--card); border-radius:16px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.04); margin-bottom:20px; }
+.card h3 { margin:0 0 15px; font-size:16px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #f0f0f2; }
+th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; }
+tr:last-child td { border-bottom:none; }
+.badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; }
+.badge.pending { background:#fff3cd; color:#8a6500; }
+.badge.approved, .badge.active, .badge.success { background:#d7f5df; color:#1e7e34; }
+.badge.rejected, .badge.blocked { background:#fde0e0; color:#c0392b; }
+.search-box { padding:10px 14px; border:1.5px solid #eee; border-radius:10px; outline:none; font-size:14px; width:260px; }
+.row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px; }
+#toast { position:fixed; bottom:20px; right:20px; background:#222; color:white; padding:14px 22px; border-radius:10px; z-index:3000; opacity:0; transform:translateY(20px); transition:all .3s; }
+#toast.show { opacity:1; transform:translateY(0); }
+.plan-row { display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:8px; align-items:center; }
+.network-tag { display:inline-block; padding:3px 10px; background:#eeebff; color:var(--secondary); border-radius:8px; font-size:12px; font-weight:600; margin-right:6px; cursor:pointer; }
+.network-tag.active { background:var(--secondary); color:white; }
+.empty-note { color:var(--muted); font-size:13px; text-align:center; padding:20px; }
+.note { font-size:12px; color:var(--muted); background:#f8f9fa; padding:10px 14px; border-radius:10px; margin-bottom:15px; }
+.logo-preview { width:96px; height:96px; border-radius:16px; object-fit:cover; background:#f0f0f2; border:1.5px dashed #ddd; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:11px; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>Lasha <span style="color:#d4145a">Admin</span></h1>
+    <p>Sign in with an authorized admin account</p>
+    <div class="form-group"><label>Email</label><input type="email" id="admin-email" placeholder="admin@lasha.com"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="admin-pass" placeholder="••••••••"></div>
+    <button class="btn btn-primary" onclick="adminLogin()">Sign In</button>
+    <div id="login-error"></div>
+    <p style="font-size:12px; color:var(--muted); margin-top:20px">First time? Sign in once with your account, then add your UID to the <code>admins</code> collection in Firestore (see setup guide) to unlock access.</p>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell">
+  <div class="sidebar">
+    <h2>Lasha <span>Admin</span></h2>
+    <div class="nav-link active" data-tab="dashboard" onclick="showTab('dashboard')">📊 Dashboard</div>
+    <div class="nav-link" data-tab="users" onclick="showTab('users')">👤 Users</div>
+    <div class="nav-link" data-tab="deposits" onclick="showTab('deposits')">💰 Deposits</div>
+    <div class="nav-link" data-tab="withdrawals" onclick="showTab('withdrawals')">🏦 Withdrawals</div>
+    <div class="nav-link" data-tab="transactions" onclick="showTab('transactions')">📜 Transactions</div>
+    <div class="nav-link" data-tab="dataplans" onclick="showTab('dataplans')">🌐 Data Plans</div>
+    <div class="nav-link" data-tab="airtime" onclick="showTab('airtime')">📞 Airtime Settings</div>
+    <div class="nav-link" data-tab="coupons" onclick="showTab('coupons')">🎁 Coupons</div>
+    <div class="nav-link" data-tab="referrals" onclick="showTab('referrals')">🤝 Referrals &amp; Agents</div>
+    <div class="nav-link" data-tab="notifications" onclick="showTab('notifications')">📢 Notifications</div>
+    <div class="nav-link" data-tab="branding" onclick="showTab('branding')">🖼️ App Branding</div>
+    <div class="nav-link" data-tab="apisettings" onclick="showTab('apisettings')">⚙️ API Settings</div>
+    <div class="nav-link" onclick="adminLogout()">🚪 Log Out</div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="topbar"><h1>Dashboard</h1></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="label">Total Users</div><div class="value" id="stat-users">0</div></div>
+        <div class="stat-card"><div class="label">Pending Deposits</div><div class="value" id="stat-pending-deposits">0</div></div>
+        <div class="stat-card"><div class="label">Total Approved Deposits</div><div class="value" id="stat-total-deposits">₦0</div></div>
+        <div class="stat-card"><div class="label">Total Revenue (transactions)</div><div class="value" id="stat-revenue">₦0</div></div>
+      </div>
+      <div class="card">
+        <h3>Recent Transactions</h3>
+        <table><thead><tr><th>User</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead><tbody id="recent-txn-body"><tr><td colspan="4" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-panel" id="tab-users">
+      <div class="topbar"><h1>Users</h1></div>
+      <div class="toolbar">
+        <input class="search-box" id="user-search" placeholder="Search by name or email..." oninput="renderUsers()">
+        <div class="row-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportUsers('excel')">⬇ Excel</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportUsers('pdf')">⬇ PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Name</th><th>Email</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="users-body"><tr><td colspan="5" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- DEPOSITS -->
+    <div class="tab-panel" id="tab-deposits">
+      <div class="topbar"><h1>Deposit Requests</h1></div>
+      <div class="toolbar">
+        <div></div>
+        <div class="row-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportDeposits('excel')">⬇ Excel</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportDeposits('pdf')">⬇ PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>User</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="deposits-body"><tr><td colspan="5" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS -->
+    <div class="tab-panel" id="tab-withdrawals">
+      <div class="topbar"><h1>Withdrawal Requests</h1></div>
+      <div class="note">⚠️ The user-facing app does not yet have a "Request Withdrawal" screen — this tab will stay empty until that's added. Ask if you'd like it built.</div>
+      <div class="toolbar">
+        <div></div>
+        <div class="row-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportWithdrawals('excel')">⬇ Excel</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportWithdrawals('pdf')">⬇ PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>User</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="withdrawals-body"><tr><td colspan="5" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="tab-panel" id="tab-transactions">
+      <div class="topbar"><h1>All Transactions</h1></div>
+      <div class="toolbar">
+        <div></div>
+        <div class="row-actions">
+          <button class="btn btn-secondary btn-sm" onclick="exportTransactions('excel')">⬇ Excel</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportTransactions('pdf')">⬇ PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>User</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="alltxn-body"><tr><td colspan="6" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- DATA PLANS -->
+    <div class="tab-panel" id="tab-dataplans">
+      <div class="topbar"><h1>Data Plans</h1></div>
+      <div class="note">The <strong>VTpass variation_code</strong> field must exactly match VTpass's own code for that plan (check their <code>/service-variations</code> endpoint or dashboard) — without it, real purchases for this plan will fail.</div>
+      <div id="network-tags"></div>
+      <div class="card" style="margin-top:15px">
+        <h3 id="dataplan-network-title">MTN Plans</h3>
+        <div id="dataplan-list"></div>
+        <div class="plan-row" style="margin-top:15px">
+          <input id="new-plan-name" placeholder="Plan name e.g. 2GB">
+          <input id="new-plan-price" type="number" placeholder="Price">
+          <input id="new-plan-variation" placeholder="VTpass variation_code">
+          <div></div>
+          <button class="btn btn-primary btn-sm" onclick="addDataPlan()">Add Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AIRTIME SETTINGS -->
+    <div class="tab-panel" id="tab-airtime">
+      <div class="topbar"><h1>Airtime Settings</h1></div>
+      <div class="note">Set minimum/maximum purchase amount and optional discount % per network for airtime purchases.</div>
+      <div class="card"><div id="airtime-settings-list">Loading...</div></div>
+    </div>
+
+    <!-- COUPONS -->
+    <div class="tab-panel" id="tab-coupons">
+      <div class="topbar"><h1>Coupons / Promo Codes</h1></div>
+      <div class="card">
+        <h3>Create Coupon</h3>
+        <div class="plan-row" style="grid-template-columns:1fr 1fr 1fr 1fr auto">
+          <input id="coupon-code" placeholder="CODE e.g. WELCOME100" style="text-transform:uppercase">
+          <input id="coupon-amount" type="number" placeholder="Bonus amount ₦">
+          <input id="coupon-uses" type="number" placeholder="Total uses">
+          <select id="coupon-active"><option value="true">Active</option><option value="false">Inactive</option></select>
+          <button class="btn btn-primary btn-sm" onclick="createCoupon()">Create</button>
+        </div>
+      </div>
+      <div class="card">
+        <table><thead><tr><th>Code</th><th>Bonus</th><th>Uses Left</th><th>Status</th><th>Actions</th></tr></thead><tbody id="coupons-body"><tr><td colspan="5" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- REFERRALS & AGENTS -->
+    <div class="tab-panel" id="tab-referrals">
+      <div class="topbar"><h1>Referrals &amp; Agents</h1></div>
+      <div class="note">The referral bonus amount below is read by the backend automatically when a new user signs up with a code. Agent commission % is tracked here, but nothing yet automatically pays an agent a cut of their referred users' purchases — ask if you'd like that wired up.</div>
+      <div class="card">
+        <h3>Referral Program Settings</h3>
+        <div class="plan-row" style="grid-template-columns:1fr 1fr auto">
+          <div class="form-group" style="margin-bottom:0"><label>Referral bonus (₦ per successful referral)</label><input id="ref-bonus" type="number" placeholder="0"></div>
+          <div class="form-group" style="margin-bottom:0"><label>Default agent commission (%)</label><input id="ref-commission" type="number" placeholder="0"></div>
+          <button class="btn btn-primary btn-sm" onclick="saveReferralSettings()">Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="margin:0">Referral Codes &amp; Agents</h3>
+          <div class="row-actions">
+            <button class="btn btn-secondary btn-sm" onclick="exportReferrals('excel')">⬇ Excel</button>
+            <button class="btn btn-secondary btn-sm" onclick="exportReferrals('pdf')">⬇ PDF</button>
+          </div>
+        </div>
+        <table><thead><tr><th>User</th><th>Referral Code</th><th>Referred Users</th><th>Earnings</th><th>Status</th><th>Actions</th></tr></thead><tbody id="referrals-body"><tr><td colspan="6" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tab-panel" id="tab-notifications">
+      <div class="topbar"><h1>Send Notification</h1></div>
+      <div class="note">In-App notifications are delivered immediately (the user app already listens for these). SMS and Email notifications are queued here — you still need a Cloud Function to actually dispatch queued SMS/Email items using the keys in API Settings, since sending from the browser would expose them.</div>
+      <div class="card">
+        <div class="form-group"><label>Message</label><textarea id="notif-message" rows="3" placeholder="e.g. Glo price reduced today!"></textarea></div>
+        <div class="plan-row" style="grid-template-columns:1fr 1fr auto">
+          <div class="form-group" style="margin-bottom:0"><label>Channel</label>
+            <select id="notif-channel">
+              <option value="inapp">In-App</option>
+              <option value="sms">SMS</option>
+              <option value="email">Email</option>
+              <option value="all">All Channels</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0"><label>Recipient (blank = all users)</label><input id="notif-recipient" placeholder="user@email.com"></div>
+          <button class="btn btn-primary btn-sm" onclick="sendNotification()">Send</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recent Notifications</h3>
+        <table><thead><tr><th>Message</th><th>Channel</th><th>Recipient</th><th>Status</th><th>Date</th></tr></thead><tbody id="notif-body"><tr><td colspan="5" class="empty-note">Loading...</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- APP BRANDING -->
+    <div class="tab-panel" id="tab-branding">
+      <div class="topbar"><h1>App Branding</h1></div>
+      <div class="note">Uploads go to Firebase Storage under <code>branding/appLogo</code>, and the resulting download URL is saved to <code>settings/branding</code> in Firestore. The user app reads that same document (<code>settings/branding</code> → field <code>logoUrl</code>) live and updates its logo automatically.</div>
+      <div class="card">
+        <h3>App Logo</h3>
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap">
+          <div id="logo-preview-wrap"><img id="logo-preview" class="logo-preview" style="display:none"><div id="logo-preview-empty" class="logo-preview">No logo set</div></div>
+          <div style="flex:1; min-width:220px">
+            <div class="form-group"><label>Choose image (PNG/JPG/SVG, ideally square, under 2MB)</label><input type="file" id="logo-file" accept="image/*"></div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" style="width:auto" onclick="uploadLogo()">Upload &amp; Save</button>
+              <button class="btn btn-danger btn-sm" onclick="removeLogo()">Remove Logo</button>
+            </div>
+            <div id="logo-upload-status" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API SETTINGS -->
+    <div class="tab-panel" id="tab-apisettings">
+      <div class="topbar"><h1>API Settings</h1></div>
+      <div class="note">⚠️ Important: these values are stored in Firestore, readable ONLY by admins (see firestore.rules) and by your Cloud Functions (which use the Admin SDK and always have access regardless of rules). Real VTpass/Paystack calls happen only in Cloud Functions — never from this page or the user app — so these secrets are never exposed publicly.</div>
+      <div class="card">
+        <h3>VTpass</h3>
+        <p style="font-size:12px;color:var(--muted);margin-top:-8px">VTpass authenticates with your account email + password (not a key/secret pair).</p>
+        <div class="form-group"><label>Account Email</label><input id="vtpass-key" placeholder="you@example.com"></div>
+        <div class="form-group"><label>Account Password</label><input id="vtpass-secret" type="password"></div>
+        <div class="form-group"><label>Base URL</label><input id="vtpass-base" placeholder="https://sandbox.vtpass.com/api (switch to https://vtpass.com/api when live)"></div>
+        <h3 style="margin-top:20px">Paystack</h3>
+        <div class="form-group"><label>Public Key (also paste this into lasha-data-app.html's PAYSTACK_PUBLIC_KEY constant — public keys are safe to expose client-side)</label><input id="paystack-public" placeholder="pk_..."></div>
+        <div class="form-group"><label>Secret Key</label><input id="paystack-secret" type="password" placeholder="sk_..."></div>
+        <h3 style="margin-top:20px">Clubkonnect <span style="font-weight:400;color:var(--muted);font-size:12px">(stored for reference — not yet wired into a Cloud Function; the backend currently uses VTpass only)</span></h3>
+        <div class="form-group"><label>User ID</label><input id="ck-userid"></div>
+        <div class="form-group"><label>API Key</label><input id="ck-key"></div>
+        <div class="form-group"><label>Base URL</label><input id="ck-base" placeholder="https://www.clubkonnect.com/api"></div>
+        <h3 style="margin-top:20px">SMS Provider (e.g. Termii) <span style="font-weight:400;color:var(--muted);font-size:12px">(stored for reference — not yet dispatched automatically)</span></h3>
+        <div class="form-group"><label>API Key</label><input id="sms-key"></div>
+        <div class="form-group"><label>Sender ID</label><input id="sms-sender"></div>
+        <h3 style="margin-top:20px">Email Provider (e.g. SendGrid, Mailgun) <span style="font-weight:400;color:var(--muted);font-size:12px">(separate from the Trigger Email extension used for PIN resets)</span></h3>
+        <div class="form-group"><label>API Key</label><input id="email-key"></div>
+        <div class="form-group"><label>From Address</label><input id="email-from" placeholder="noreply@yourapp.com"></div>
+        <button class="btn btn-primary" style="width:auto" onclick="saveApiSettings()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
+
+// Must match the SAME Firebase project as the user app.
+const firebaseConfig = {
+  apiKey: "AIzaSyDRa2gKYpL5FzXSPLm6hoJOd0waZmwEAOw",
+  authDomain: "vtu-app-sign-up.firebaseapp.com",
+  projectId: "vtu-app-sign-up",
+  storageBucket: "vtu-app-sign-up.firebasestorage.app",
+  messagingSenderId: "769828960777",
+  appId: "1:769828960777:web:537c1109286c288089d6d8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const NETWORKS = ['MTN', 'GLO', 'AIRTEL', '9MOBILE'];
+const NETWORK_SERVICE_IDS = { MTN: 'mtn-data', GLO: 'glo-data', AIRTEL: 'airtel-data', '9MOBILE': 'etisalat-data' };
+let cache = { users: [], deposits: [], withdrawals: [], transactions: [], coupons: [], notifications: [] };
+let currentPlanNetwork = 'MTN';
+
+window.showToast = (msg) => {
+  const t = document.getElementById('toast');
+  t.innerText = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+};
+
+window.adminLogin = async () => {
+  const email = document.getElementById('admin-email').value.trim();
+  const pass = document.getElementById('admin-pass').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (e) {
+    errEl.innerText = e.message;
+    errEl.style.display = 'block';
+  }
+};
+
+window.adminLogout = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app-shell').style.display = 'none';
+    return;
+  }
+  const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+  if (!adminSnap.exists()) {
+    document.getElementById('login-error').innerText = `Signed in, but this account (UID: ${user.uid}) is not authorized as admin. Add it to the "admins" collection in Firestore, then reload.`;
+    document.getElementById('login-error').style.display = 'block';
+    await signOut(auth);
+    return;
+  }
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+  initAllListeners();
+});
+
+window.showTab = (tab) => {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.querySelector(`.nav-link[data-tab="${tab}"]`)?.classList.add('active');
+};
+
+function fmtDate(ts) { return ts && ts.toDate ? ts.toDate().toLocaleString() : '—'; }
+function fmtNaira(n) { return '₦' + (n || 0).toLocaleString(undefined, {minimumFractionDigits:2}); }
+
+let listenersStarted = false;
+function initAllListeners() {
+  if (listenersStarted) return;
+  listenersStarted = true;
+
+  onSnapshot(collection(db, 'users'), (qs) => {
+    cache.users = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById('stat-users').innerText = cache.users.length;
+    renderUsers();
+    renderReferrals();
+  });
+
+  onSnapshot(query(collection(db, 'deposits'), orderBy('createdAt', 'desc')), (qs) => {
+    cache.deposits = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderDeposits();
+    updateDashboardStats();
+  });
+
+  onSnapshot(query(collection(db, 'withdrawals'), orderBy('createdAt', 'desc')), (qs) => {
+    cache.withdrawals = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderWithdrawals();
+  }, () => { document.getElementById('withdrawals-body').innerHTML = '<tr><td colspan="5" class="empty-note">No withdrawals collection yet</td></tr>'; });
+
+  onSnapshot(query(collection(db, 'transactions'), orderBy('createdAt', 'desc'), limit(300)), (qs) => {
+    cache.transactions = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderTransactions();
+    updateDashboardStats();
+  });
+
+  onSnapshot(collection(db, 'coupons'), (qs) => {
+    cache.coupons = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCoupons();
+  });
+
+  onSnapshot(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(20)), (qs) => {
+    cache.notifications = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderNotifications();
+  });
+
+  renderNetworkTags();
+  loadDataPlans('MTN');
+  loadAirtimeSettings();
+  loadApiSettings();
+  loadReferralSettings();
+  loadBranding();
+}
+
+function updateDashboardStats() {
+  const pending = cache.deposits.filter(d => d.status === 'pending').length;
+  const approvedTotal = cache.deposits.filter(d => d.status === 'approved' || d.status === 'completed').reduce((s,d) => s + (d.amount||0), 0);
+  const revenue = cache.transactions.reduce((s,t) => s + (t.amount||0), 0);
+  document.getElementById('stat-pending-deposits').innerText = pending;
+  document.getElementById('stat-total-deposits').innerText = fmtNaira(approvedTotal);
+  document.getElementById('stat-revenue').innerText = fmtNaira(revenue);
+
+  const body = document.getElementById('recent-txn-body');
+  const recent = cache.transactions.slice(0, 8);
+  body.innerHTML = recent.length ? recent.map(t => `<tr><td>${t.email||t.uid}</td><td>${t.desc}</td><td>${fmtNaira(t.amount)}</td><td>${fmtDate(t.createdAt)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-note">No transactions yet</td></tr>';
+}
+
+// ---------- EXPORT HELPERS ----------
+function exportExcel(rows, headers, filename) {
+  if (!rows.length) return showToast('Nothing to export');
+  const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+  XLSX.writeFile(wb, `${filename}.xlsx`);
+}
+
+function exportPDF(rows, headers, filename, title) {
+  if (!rows.length) return showToast('Nothing to export');
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  pdf.setFontSize(14);
+  pdf.text(title, 14, 15);
+  pdf.autoTable({ head: [headers], body: rows, startY: 20, styles: { fontSize: 8 } });
+  pdf.save(`${filename}.pdf`);
+}
+
+// ---------- USERS ----------
+window.renderUsers = () => {
+  const term = (document.getElementById('user-search').value || '').toLowerCase();
+  const body = document.getElementById('users-body');
+  const filtered = cache.users.filter(u => (u.name||'').toLowerCase().includes(term) || (u.email||'').toLowerCase().includes(term));
+  if (!filtered.length) { body.innerHTML = '<tr><td colspan="5" class="empty-note">No users found</td></tr>'; return; }
+  body.innerHTML = filtered.map(u => `
+    <tr>
+      <td>${u.name || '—'} ${u.isAgent ? '<span class="badge active">Agent</span>' : ''}</td>
+      <td>${u.email || '—'}</td>
+      <td>${fmtNaira(u.balance)}</td>
+      <td><span class="badge ${u.status === 'blocked' ? 'blocked' : 'active'}">${u.status || 'active'}</span></td>
+      <td class="row-actions">
+        <button class="btn btn-secondary btn-sm" onclick="adjustBalance('${u.id}', ${u.balance||0})">Balance</button>
+        <button class="btn ${u.status === 'blocked' ? 'btn-success' : 'btn-danger'} btn-sm" onclick="toggleBlock('${u.id}', '${u.status||'active'}')">${u.status === 'blocked' ? 'Unblock' : 'Block'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+};
+
+window.exportUsers = (type) => {
+  const term = (document.getElementById('user-search').value || '').toLowerCase();
+  const filtered = cache.users.filter(u => (u.name||'').toLowerCase().includes(term) || (u.email||'').toLowerCase().includes(term));
+  const headers = ['Name', 'Email', 'Balance', 'Status', 'Agent'];
+  const rows = filtered.map(u => [u.name||'—', u.email||'—', u.balance||0, u.status||'active', u.isAgent ? 'Yes' : 'No']);
+  type === 'excel' ? exportExcel(rows, headers, 'users') : exportPDF(rows, headers, 'users', 'Users Report');
+};
+
+window.adjustBalance = async (uid, current) => {
+  const input = prompt(`Current balance: ₦${current}\nEnter amount to ADD (use a negative number to subtract):`, '0');
+  if (input === null) return;
+  const delta = parseFloat(input);
+  if (isNaN(delta)) return showToast('Invalid amount');
+  await updateDoc(doc(db, 'users', uid), { balance: (current || 0) + delta });
+  showToast('Balance updated');
+};
+
+window.toggleBlock = async (uid, status) => {
+  await updateDoc(doc(db, 'users', uid), { status: status === 'blocked' ? 'active' : 'blocked' });
+  showToast('User status updated');
+};
+
+window.deleteUser = async (uid) => {
+  if (!confirm('Delete this user\'s profile data? Note: this only removes their Firestore profile, not their login account — to fully delete the login you also need Firebase Authentication (console or Admin SDK).')) return;
+  await deleteDoc(doc(db, 'users', uid));
+  showToast('User profile deleted');
+};
+
+// ---------- DEPOSITS ----------
+function renderDeposits() {
+  const body = document.getElementById('deposits-body');
+  if (!cache.deposits.length) { body.innerHTML = '<tr><td colspan="5" class="empty-note">No deposit requests yet</td></tr>'; return; }
+  body.innerHTML = cache.deposits.map(d => `
+    <tr>
+      <td>${d.email || d.uid}</td>
+      <td>${fmtNaira(d.amount)}</td>
+      <td>${fmtDate(d.createdAt)}</td>
+      <td><span class="badge ${d.status}">${d.status}</span></td>
+      <td class="row-actions">
+        ${d.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="approveDeposit('${d.id}','${d.uid}',${d.amount})">Approve</button><button class="btn btn-danger btn-sm" onclick="rejectDeposit('${d.id}')">Reject</button>` : '—'}
+      </td>
+    </tr>`).join('');
+}
+
+window.exportDeposits = (type) => {
+  const headers = ['User', 'Amount', 'Date', 'Status'];
+  const rows = cache.deposits.map(d => [d.email||d.uid||'—', d.amount||0, fmtDate(d.createdAt), d.status||'']);
+  type === 'excel' ? exportExcel(rows, headers, 'deposits') : exportPDF(rows, headers, 'deposits', 'Deposit Requests');
+};
+
+window.approveDeposit = async (depositId, uid, amount) => {
+  const userSnap = await getDoc(doc(db, 'users', uid));
+  const currentBal = userSnap.exists() ? (userSnap.data().balance || 0) : 0;
+  await updateDoc(doc(db, 'users', uid), { balance: currentBal + amount });
+  await updateDoc(doc(db, 'deposits', depositId), { status: 'approved' });
+  showToast('Deposit approved and balance credited');
+};
+
+window.rejectDeposit = async (depositId) => {
+  await updateDoc(doc(db, 'deposits', depositId), { status: 'rejected' });
+  showToast('Deposit rejected');
+};
+
+// ---------- WITHDRAWALS ----------
+function renderWithdrawals() {
+  const body = document.getElementById('withdrawals-body');
+  if (!cache.withdrawals.length) { body.innerHTML = '<tr><td colspan="5" class="empty-note">No withdrawal requests yet</td></tr>'; return; }
+  body.innerHTML = cache.withdrawals.map(w => `
+    <tr>
+      <td>${w.email || w.uid}</td>
+      <td>${fmtNaira(w.amount)}</td>
+      <td>${fmtDate(w.createdAt)}</td>
+      <td><span class="badge ${w.status}">${w.status}</span></td>
+      <td class="row-actions">
+        ${w.status === 'pending' ? `<button class="btn btn-success btn-sm" onclick="approveWithdrawal('${w.id}','${w.uid}',${w.amount})">Approve</button><button class="btn btn-danger btn-sm" onclick="rejectWithdrawal('${w.id}')">Reject</button>` : '—'}
+      </td>
+    </tr>`).join('');
+}
+
+window.exportWithdrawals = (type) => {
+  const headers = ['User', 'Amount', 'Date', 'Status'];
+  const rows = cache.withdrawals.map(w => [w.email||w.uid||'—', w.amount||0, fmtDate(w.createdAt), w.status||'']);
+  type === 'excel' ? exportExcel(rows, headers, 'withdrawals') : exportPDF(rows, headers, 'withdrawals', 'Withdrawal Requests');
+};
+
+window.approveWithdrawal = async (id, uid, amount) => {
+  const userSnap = await getDoc(doc(db, 'users', uid));
+  const currentBal = userSnap.exists() ? (userSnap.data().balance || 0) : 0;
+  if (amount > currentBal) return showToast('User has insufficient balance');
+  await updateDoc(doc(db, 'users', uid), { balance: currentBal - amount });
+  await updateDoc(doc(db, 'withdrawals', id), { status: 'approved' });
+  showToast('Withdrawal approved');
+};
+
+window.rejectWithdrawal = async (id) => {
+  await updateDoc(doc(db, 'withdrawals', id), { status: 'rejected' });
+  showToast('Withdrawal rejected');
+};
+
+// ---------- TRANSACTIONS ----------
+function renderTransactions() {
+  const body = document.getElementById('alltxn-body');
+  if (!cache.transactions.length) { body.innerHTML = '<tr><td colspan="6" class="empty-note">No transactions yet</td></tr>'; return; }
+  body.innerHTML = cache.transactions.map(t => `
+    <tr>
+      <td>${t.email || t.uid}</td>
+      <td>${t.type}</td>
+      <td>${t.desc}</td>
+      <td>${fmtNaira(t.amount)}</td>
+      <td><span class="badge ${t.status}">${t.status}</span></td>
+      <td>${fmtDate(t.createdAt)}</td>
+    </tr>`).join('');
+}
+
+window.exportTransactions = (type) => {
+  const headers = ['User', 'Type', 'Description', 'Amount', 'Status', 'Date'];
+  const rows = cache.transactions.map(t => [t.email||t.uid||'—', t.type||'', t.desc||'', t.amount||0, t.status||'', fmtDate(t.createdAt)]);
+  type === 'excel' ? exportExcel(rows, headers, 'transactions') : exportPDF(rows, headers, 'transactions', 'All Transactions');
+};
+
+// ---------- DATA PLANS ----------
+function renderNetworkTags() {
+  document.getElementById('network-tags').innerHTML = NETWORKS.map(n => `<span class="network-tag ${n===currentPlanNetwork?'active':''}" onclick="switchPlanNetwork('${n}')">${n}</span>`).join('');
+}
+
+window.switchPlanNetwork = (n) => {
+  currentPlanNetwork = n;
+  renderNetworkTags();
+  loadDataPlans(n);
+};
+
+// NOTE: plans are stored under the VTpass serviceID (e.g. "mtn-data"), not the
+// display network name, since that's what the purchaseService Cloud Function
+// looks up directly.
+async function loadDataPlans(network) {
+  document.getElementById('dataplan-network-title').innerText = network + ' Plans';
+  const serviceId = NETWORK_SERVICE_IDS[network] || network;
+  const snap = await getDoc(doc(db, 'dataPlans', serviceId));
+  const plans = snap.exists() ? (snap.data().plans || []) : [];
+  const list = document.getElementById('dataplan-list');
+  list.innerHTML = plans.length ? plans.map(p => `
+    <div class="plan-row">
+      <div>${p.name || p.n}</div><div>₦${p.price ?? p.p}</div><div style="font-size:11px;color:#888">${p.variation_code || '⚠ not set'}</div>
+      <button class="btn btn-danger btn-sm" onclick="deleteDataPlan('${network}', ${p.id})">Remove</button>
+    </div>`).join('') : '<div class="empty-note">No plans yet for this network — add one below.</div>';
+}
+
+window.addDataPlan = async () => {
+  const name = document.getElementById('new-plan-name').value.trim();
+  const price = parseFloat(document.getElementById('new-plan-price').value);
+  const variation_code = document.getElementById('new-plan-variation').value.trim();
+  if (!name || isNaN(price)) return showToast('Enter plan name and price');
+  const serviceId = NETWORK_SERVICE_IDS[currentPlanNetwork] || currentPlanNetwork;
+  const ref = doc(db, 'dataPlans', serviceId);
+  const snap = await getDoc(ref);
+  const plans = snap.exists() ? (snap.data().plans || []) : [];
+  const newId = plans.length ? Math.max(...plans.map(p => p.id)) + 1 : 1;
+  // Store using the same {id, n, p, variation_code} shape the user app reads
+  plans.push({ id: newId, n: name, p: price, name, price, variation_code });
+  await setDoc(ref, { plans });
+  document.getElementById('new-plan-name').value = '';
+  document.getElementById('new-plan-price').value = '';
+  document.getElementById('new-plan-variation').value = '';
+  loadDataPlans(currentPlanNetwork);
+  showToast('Plan added');
+};
+
+window.deleteDataPlan = async (network, id) => {
+  const serviceId = NETWORK_SERVICE_IDS[network] || network;
+  const ref = doc(db, 'dataPlans', serviceId);
+  const snap = await getDoc(ref);
+  const plans = (snap.data().plans || []).filter(p => p.id !== id);
+  await setDoc(ref, { plans });
+  loadDataPlans(network);
+  showToast('Plan removed');
+};
+
+// ---------- AIRTIME SETTINGS ----------
+async function loadAirtimeSettings() {
+  const el = document.getElementById('airtime-settings-list');
+  let html = '';
+  for (const n of NETWORKS) {
+    const snap = await getDoc(doc(db, 'airtimeSettings', n));
+    const s = snap.exists() ? snap.data() : { min: 50, max: 50000, discount: 0 };
+    html += `
+      <div class="plan-row" style="grid-template-columns:80px 1fr 1fr 1fr auto; align-items:end">
+        <div><strong>${n}</strong></div>
+        <div><label style="font-size:11px;color:#888">Min ₦</label><input type="number" id="at-min-${n}" value="${s.min}"></div>
+        <div><label style="font-size:11px;color:#888">Max ₦</label><input type="number" id="at-max-${n}" value="${s.max}"></div>
+        <div><label style="font-size:11px;color:#888">Discount %</label><input type="number" id="at-disc-${n}" value="${s.discount||0}"></div>
+        <button class="btn btn-primary btn-sm" onclick="saveAirtimeSetting('${n}')">Save</button>
+      </div>`;
+  }
+  el.innerHTML = html;
+}
+
+window.saveAirtimeSetting = async (n) => {
+  const min = parseFloat(document.getElementById(`at-min-${n}`).value) || 50;
+  const max = parseFloat(document.getElementById(`at-max-${n}`).value) || 50000;
+  const discount = parseFloat(document.getElementById(`at-disc-${n}`).value) || 0;
+  await setDoc(doc(db, 'airtimeSettings', n), { min, max, discount });
+  showToast(`${n} airtime settings saved`);
+};
+
+// ---------- COUPONS ----------
+function renderCoupons() {
+  const body = document.getElementById('coupons-body');
+  if (!cache.coupons.length) { body.innerHTML = '<tr><td colspan="5" class="empty-note">No coupons yet</td></tr>'; return; }
+  body.innerHTML = cache.coupons.map(c => `
+    <tr>
+      <td>${c.id}</td>
+      <td>${fmtNaira(c.amount)}</td>
+      <td>${c.usesLeft ?? '∞'}</td>
+      <td><span class="badge ${c.active ? 'active' : 'blocked'}">${c.active ? 'Active' : 'Inactive'}</span></td>
+      <td class="row-actions">
+        <button class="btn btn-secondary btn-sm" onclick="toggleCoupon('${c.id}', ${c.active})">${c.active ? 'Deactivate' : 'Activate'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCoupon('${c.id}')">Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+window.createCoupon = async () => {
+  const code = document.getElementById('coupon-code').value.trim().toUpperCase();
+  const amount = parseFloat(document.getElementById('coupon-amount').value);
+  const uses = parseInt(document.getElementById('coupon-uses').value);
+  const active = document.getElementById('coupon-active').value === 'true';
+  if (!code || isNaN(amount)) return showToast('Enter a code and bonus amount');
+  await setDoc(doc(db, 'coupons', code), { amount, usesLeft: isNaN(uses) ? null : uses, active, createdAt: serverTimestamp() });
+  document.getElementById('coupon-code').value = '';
+  document.getElementById('coupon-amount').value = '';
+  document.getElementById('coupon-uses').value = '';
+  showToast('Coupon created');
+};
+
+window.toggleCoupon = async (code, active) => {
+  await updateDoc(doc(db, 'coupons', code), { active: !active });
+};
+
+window.deleteCoupon = async (code) => {
+  if (!confirm('Delete this coupon?')) return;
+  await deleteDoc(doc(db, 'coupons', code));
+  showToast('Coupon deleted');
+};
+
+// ---------- REFERRALS & AGENTS ----------
+async function loadReferralSettings() {
+  const snap = await getDoc(doc(db, 'settings', 'referral'));
+  if (snap.exists()) {
+    const s = snap.data();
+    document.getElementById('ref-bonus').value = s.bonusAmount ?? 0;
+    document.getElementById('ref-commission').value = s.defaultCommission ?? 0;
+  }
+}
+
+window.saveReferralSettings = async () => {
+  const bonusAmount = parseFloat(document.getElementById('ref-bonus').value) || 0;
+  const defaultCommission = parseFloat(document.getElementById('ref-commission').value) || 0;
+  await setDoc(doc(db, 'settings', 'referral'), { bonusAmount, defaultCommission, updatedAt: serverTimestamp() });
+  showToast('Referral settings saved');
+};
+
+function renderReferrals() {
+  const body = document.getElementById('referrals-body');
+  const relevant = cache.users.filter(u => u.referralCode || u.isAgent);
+  if (!relevant.length) { body.innerHTML = '<tr><td colspan="6" class="empty-note">No referral codes or agents yet</td></tr>'; return; }
+  body.innerHTML = relevant.map(u => {
+    const referredCount = cache.users.filter(x => x.referredBy && (x.referredBy === u.id || x.referredBy === u.referralCode)).length;
+    return `
+    <tr>
+      <td>${u.name || '—'}<br><span style="color:#888;font-size:11px">${u.email||''}</span></td>
+      <td>${u.referralCode || '—'}</td>
+      <td>${referredCount}</td>
+      <td>${fmtNaira(u.referralEarnings)}</td>
+      <td><span class="badge ${u.isAgent ? 'active' : 'blocked'}">${u.isAgent ? `Agent (${u.commissionRate||0}%)` : 'Regular'}</span></td>
+      <td class="row-actions">
+        <button class="btn btn-secondary btn-sm" onclick="setCommission('${u.id}', ${u.commissionRate||0})">${u.isAgent ? 'Edit %' : 'Set %'}</button>
+        <button class="btn ${u.isAgent ? 'btn-danger' : 'btn-success'} btn-sm" onclick="toggleAgent('${u.id}', ${u.isAgent ? 'true' : 'false'})">${u.isAgent ? 'Remove Agent' : 'Make Agent'}</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+window.exportReferrals = (type) => {
+  const relevant = cache.users.filter(u => u.referralCode || u.isAgent);
+  const headers = ['User', 'Email', 'Referral Code', 'Referred Users', 'Earnings', 'Agent', 'Commission %'];
+  const rows = relevant.map(u => {
+    const referredCount = cache.users.filter(x => x.referredBy && (x.referredBy === u.id || x.referredBy === u.referralCode)).length;
+    return [u.name||'—', u.email||'—', u.referralCode||'—', referredCount, u.referralEarnings||0, u.isAgent ? 'Yes' : 'No', u.commissionRate||0];
+  });
+  type === 'excel' ? exportExcel(rows, headers, 'referrals-agents') : exportPDF(rows, headers, 'referrals-agents', 'Referrals & Agents');
+};
+
+window.toggleAgent = async (uid, isAgentStr) => {
+  const isAgent = isAgentStr === 'true';
+  const updates = { isAgent: !isAgent };
+  if (!isAgent) {
+    const defSnap = await getDoc(doc(db, 'settings', 'referral'));
+    updates.commissionRate = defSnap.exists() ? (defSnap.data().defaultCommission || 0) : 0;
+  }
+  await updateDoc(doc(db, 'users', uid), updates);
+  showToast(isAgent ? 'Agent status removed' : 'User promoted to agent');
+};
+
+window.setCommission = async (uid, current) => {
+  const input = prompt('Commission rate (%) for this agent:', current);
+  if (input === null) return;
+  const rate = parseFloat(input);
+  if (isNaN(rate)) return showToast('Invalid rate');
+  await updateDoc(doc(db, 'users', uid), { commissionRate: rate, isAgent: true });
+  showToast('Commission rate updated');
+};
+
+// ---------- NOTIFICATIONS ----------
+function renderNotifications() {
+  const body = document.getElementById('notif-body');
+  if (!cache.notifications.length) { body.innerHTML = '<tr><td colspan="5" class="empty-note">No notifications sent yet</td></tr>'; return; }
+  body.innerHTML = cache.notifications.map(n => `<tr><td>${n.message}</td><td>${n.channel || 'inapp'}</td><td>${n.recipient || 'all'}</td><td><span class="badge ${n.status === 'sent' ? 'active' : 'pending'}">${n.status||'sent'}</span></td><td>${fmtDate(n.createdAt)}</td></tr>`).join('');
+}
+
+window.sendNotification = async () => {
+  const msg = document.getElementById('notif-message').value.trim();
+  const channel = document.getElementById('notif-channel').value;
+  const recipient = document.getElementById('notif-recipient').value.trim();
+  if (!msg) return showToast('Write a message first');
+  await addDoc(collection(db, 'notifications'), {
+    message: msg,
+    channel,
+    recipient: recipient || 'all',
+    status: channel === 'inapp' ? 'sent' : 'queued',
+    createdAt: serverTimestamp()
+  });
+  document.getElementById('notif-message').value = '';
+  document.getElementById('notif-recipient').value = '';
+  showToast(channel === 'inapp' ? 'Notification sent to all users' : 'Queued — a backend/Cloud Function must dispatch SMS/Email sends');
+};
+
+// ---------- APP BRANDING (LOGO) ----------
+async function loadBranding() {
+  const snap = await getDoc(doc(db, 'settings', 'branding'));
+  const img = document.getElementById('logo-preview');
+  const empty = document.getElementById('logo-preview-empty');
+  if (snap.exists() && snap.data().logoUrl) {
+    img.src = snap.data().logoUrl;
+    img.style.display = 'block';
+    empty.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    empty.style.display = 'flex';
+  }
+}
+
+window.uploadLogo = async () => {
+  const fileInput = document.getElementById('logo-file');
+  const file = fileInput.files[0];
+  const statusEl = document.getElementById('logo-upload-status');
+  if (!file) return showToast('Choose an image first');
+  if (file.size > 2 * 1024 * 1024) return showToast('Image must be under 2MB');
+
+  // Guards against the "stuck on Uploading..." symptom: if uploadBytes()
+  // never resolves or rejects (e.g. a network/CORS issue that just hangs
+  // instead of throwing), this makes sure the admin still sees something
+  // after 15s instead of silence forever.
+  let settled = false;
+  const timeoutId = setTimeout(() => {
+    if (!settled) {
+      statusEl.innerText = 'Still uploading after 15s — likely a Firebase Storage rules or setup issue. Open the browser console (or Network tab) for the real error, or see the checklist below.';
+      console.warn('uploadLogo(): upload has not settled after 15s — check Storage rules, that Storage is enabled for this project, and the Network tab for the failing request.');
+    }
+  }, 15000);
+
+  try {
+    statusEl.innerText = 'Uploading...';
+    console.log('uploadLogo(): starting upload', { name: file.name, size: file.size, type: file.type, bucket: storage.app.options.storageBucket });
+    const ext = file.name.split('.').pop();
+    const ref = storageRef(storage, `branding/appLogo.${ext}`);
+    await uploadBytes(ref, file);
+    console.log('uploadLogo(): uploadBytes finished, fetching download URL');
+    const url = await getDownloadURL(ref);
+    await setDoc(doc(db, 'settings', 'branding'), { logoUrl: url, updatedAt: serverTimestamp() });
+    settled = true;
+    clearTimeout(timeoutId);
+    statusEl.innerText = 'Saved.';
+    fileInput.value = '';
+    loadBranding();
+    showToast('Logo uploaded — the user app updates automatically');
+  } catch (e) {
+    settled = true;
+    clearTimeout(timeoutId);
+    console.error('uploadLogo() failed:', e);
+    let hint = '';
+    if (e.code === 'storage/unauthorized') hint = ' — your Storage security rules are blocking this write. Deploy storage.rules that allow admin writes to branding/*.';
+    else if (e.code === 'storage/unknown' || e.code === 'storage/retry-limit-exceeded') hint = ' — often means Cloud Storage was never enabled for this Firebase project, or the storageBucket in firebaseConfig is wrong. Check the Storage tab in the Firebase console.';
+    else if (e.code === 'storage/object-not-found') hint = ' — the file path was not found after upload; try again.';
+    statusEl.innerText = `Upload failed (${e.code || e.message})${hint}`;
+    showToast('Upload failed — see the message below the buttons, or the console, for details');
+  }
+};
+
+window.removeLogo = async () => {
+  if (!confirm('Remove the current app logo?')) return;
+  const snap = await getDoc(doc(db, 'settings', 'branding'));
+  if (snap.exists() && snap.data().logoUrl) {
+    try {
+      const url = new URL(snap.data().logoUrl);
+      const path = decodeURIComponent(url.pathname.split('/o/')[1].split('?')[0]);
+      await deleteObject(storageRef(storage, path));
+    } catch (e) { /* file may already be gone — ignore */ }
+  }
+  await setDoc(doc(db, 'settings', 'branding'), { logoUrl: null, updatedAt: serverTimestamp() });
+  loadBranding();
+  showToast('Logo removed');
+};
+
+// ---------- API SETTINGS ----------
+async function loadApiSettings() {
+  const snap = await getDoc(doc(db, 'settings', 'api'));
+  if (!snap.exists()) return;
+  const s = snap.data();
+  if (s.vtpassKey) document.getElementById('vtpass-key').value = s.vtpassKey;
+  if (s.vtpassSecret) document.getElementById('vtpass-secret').value = s.vtpassSecret;
+  if (s.vtpassBase) document.getElementById('vtpass-base').value = s.vtpassBase;
+  if (s.paystackPublic) document.getElementById('paystack-public').value = s.paystackPublic;
+  if (s.paystackSecret) document.getElementById('paystack-secret').value = s.paystackSecret;
+  if (s.ckUserId) document.getElementById('ck-userid').value = s.ckUserId;
+  if (s.ckKey) document.getElementById('ck-key').value = s.ckKey;
+  if (s.ckBase) document.getElementById('ck-base').value = s.ckBase;
+  if (s.smsKey) document.getElementById('sms-key').value = s.smsKey;
+  if (s.smsSender) document.getElementById('sms-sender').value = s.smsSender;
+  if (s.emailKey) document.getElementById('email-key').value = s.emailKey;
+  if (s.emailFrom) document.getElementById('email-from').value = s.emailFrom;
+}
+
+window.saveApiSettings = async () => {
+  await setDoc(doc(db, 'settings', 'api'), {
+    vtpassKey: document.getElementById('vtpass-key').value.trim(),
+    vtpassSecret: document.getElementById('vtpass-secret').value.trim(),
+    vtpassBase: document.getElementById('vtpass-base').value.trim(),
+    paystackPublic: document.getElementById('paystack-public').value.trim(),
+    paystackSecret: document.getElementById('paystack-secret').value.trim(),
+    ckUserId: document.getElementById('ck-userid').value.trim(),
+    ckKey: document.getElementById('ck-key').value.trim(),
+    ckBase: document.getElementById('ck-base').value.trim(),
+    smsKey: document.getElementById('sms-key').value.trim(),
+    smsSender: document.getElementById('sms-sender').value.trim(),
+    emailKey: document.getElementById('email-key').value.trim(),
+    emailFrom: document.getElementById('email-from').value.trim(),
+    updatedAt: serverTimestamp()
+  });
+  showToast('API settings saved — Cloud Functions will pick these up on their next call');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VTU App - Lasha Data Pro</title>
+
+<style>
+:root {
+  --primary: #d4145a;
+  --secondary: #6a5acd;
+  --bg-light: #fdecef;
+  --white: #ffffff;
+  --card-bg: #ffffff;
+  --text-dark: #333;
+  --text-muted: #888;
+  --border-color: #eee;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+body.dark-mode {
+  --bg-light: #121212;
+  --card-bg: #1e1e1e;
+  --text-dark: #f0f0f0;
+  --text-muted: #aaa;
+  --border-color: #333;
+}
+* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #f0f2f5; display: flex; justify-content: center; min-height: 100vh; transition: background 0.3s; }
+body.dark-mode { background: #000; }
+.app-container { width: 100%; max-width: 420px; min-height: 100vh; background: var(--bg-light); position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow-x: hidden; display: flex; flex-direction: column; transition: background 0.3s; }
+.page { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: var(--transition); opacity: 0; transform: translateX(20px); pointer-events: none; overflow-y: auto; padding-bottom: 80px; background: var(--bg-light); }
+.page.active { opacity: 1; transform: translateX(0); pointer-events: auto; z-index: 10; }
+.hidden { display: none !important; }
+.auth-page { background: var(--card-bg); padding: 30px 20px; position: relative; }
+.logo-container { text-align: center; margin-bottom: 30px; }
+.logo-circle { width: 130px; height: 130px; background: transparent; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 40px; font-weight: bold; overflow: hidden; box-shadow: 0 6px 16px rgba(0,0,0,0.10); }
+.logo-circle img, .logo-circle-sm img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.auth-page h1, .auth-page p:not(.text-muted) { color: var(--text-dark); }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-muted); }
+.form-group input { width: 100%; padding: 14px; border: 1.5px solid var(--border-color); border-radius: 12px; outline: none; transition: var(--transition); background: var(--card-bg); color: var(--text-dark); }
+.form-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(212, 20, 90, 0.1); }
+.btn-primary { width: 100%; padding: 16px; border: none; background: var(--primary); color: white; font-size: 16px; font-weight: 600; border-radius: 12px; cursor: pointer; transition: var(--transition); }
+.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.dashboard-header { padding: 25px 20px; display: flex; justify-content: space-between; align-items: center; }
+.user-info h2 { margin: 0; font-size: 24px; color: var(--text-dark); }
+.user-info span { color: var(--text-muted); font-size: 14px; }
+.balance-card { background: linear-gradient(135deg, var(--primary), #fbb03b); margin: 0 20px; border-radius: 24px; padding: 25px; color: white; box-shadow: 0 10px 20px rgba(212, 20, 90, 0.2); }
+.balance-label { font-size: 14px; opacity: 0.9; }
+.balance-amount { font-size: 32px; font-weight: 700; margin: 5px 0 20px; }
+.balance-actions { display: flex; gap: 10px; }
+.btn-white { flex: 1; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); padding: 10px; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; backdrop-filter: blur(5px); }
+.account-info-card { background: var(--primary); color: white; margin: 20px; padding: 20px; border-radius: 20px; font-size: 14px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.account-info-card strong { font-size: 18px; display: block; margin-bottom: 5px; }
+.services-section { padding: 10px 20px 25px; }
+.section-title { font-weight: 700; margin-bottom: 15px; color: var(--text-dark); }
+.services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+.service-card { text-align: center; cursor: pointer; }
+.service-icon-box { width: 55px; height: 55px; background: var(--card-bg); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: var(--transition); }
+.service-card:active .service-icon-box { transform: translateY(-5px); background: var(--primary); color: white; }
+.service-card span { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+.page-header { padding: 20px; display: flex; align-items: center; gap: 15px; }
+.page-header h2 { color: var(--text-dark); }
+.back-btn { width: 40px; height: 40px; background: var(--card-bg); color: var(--text-dark); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-shrink: 0; }
+.content-box { background: var(--card-bg); margin: 0 20px; border-radius: 20px; padding: 20px; }
+.network-selector { display: flex; gap: 10px; margin-top: 10px; }
+.net-opt { flex: 1; padding: 12px 5px; background: var(--bg-light); border-radius: 12px; text-align: center; cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+.net-opt.active { border-color: var(--secondary); background: #eeebff; }
+body.dark-mode .net-opt.active { background: #2a2440; }
+.net-opt img { width: 30px; height: 30px; display: block; margin: 0 auto 5px; border-radius: 50%; }
+.net-opt span { color: var(--text-dark); }
+.plan-list { margin-top: 20px; }
+.plan-item { padding: 15px; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--text-dark); }
+.plan-item.active { border-color: var(--secondary); background: #f4f2ff; }
+body.dark-mode .plan-item.active { background: #2a2440; }
+.plan-price { color: var(--primary); font-weight: 700; }
+.forgot-link { display: block; text-align: right; margin: -12px 0 20px; font-size: 13px; color: var(--secondary); font-weight: 600; text-decoration: none; }
+.profile-header { text-align: center; padding: 30px 20px 20px; }
+.profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--primary); color: white; font-size: 36px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+.profile-header h2 { color: var(--text-dark); }
+.profile-list { background: var(--card-bg); margin: 0 20px 20px; border-radius: 20px; overflow: hidden; }
+.profile-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; color: var(--text-dark); }
+.profile-item:last-child { border-bottom: none; }
+.profile-item-left { display: flex; align-items: center; gap: 12px; }
+.profile-item-left i { width: 20px; color: var(--primary); font-size: 16px; }
+.profile-item.danger, .profile-item.danger i { color: #f44336; }
+.profile-item .chevron { color: #ccc; }
+.bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 420px; background: var(--card-bg); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid var(--border-color); z-index: 100; }
+.nav-item { text-align: center; color: #aaa; cursor: pointer; transition: var(--transition); }
+.nav-item.active { color: var(--primary); }
+.nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+.modal-content { background: var(--card-bg); color: var(--text-dark); width: 90%; max-width: 350px; border-radius: 24px; padding: 25px; text-align: center; transform: scale(0.9); transition: var(--transition); max-height: 80vh; overflow-y: auto; }
+.modal-overlay.active { display: flex; }
+.modal-overlay.active .modal-content { transform: scale(1); }
+#toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: #333; color: white; padding: 12px 25px; border-radius: 50px; z-index: 2000; transition: var(--transition); font-size: 14px; max-width: 90%; text-align: center; }
+#toast.show { transform: translateX(-50%) translateY(0); }
+.blocked-banner { background:#f44336; color:white; text-align:center; padding:10px; font-size:13px; font-weight:600; }
+.notif-banner { background:#fff3cd; color:#7a5c00; padding:10px 20px; font-size:13px; margin:10px 20px 0; border-radius:12px; }
+
+/* --- Dark mode toggle switch --- */
+.switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider { position: absolute; cursor: pointer; inset: 0; background-color: #ccc; transition: var(--transition); border-radius: 34px; }
+.switch-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: var(--transition); border-radius: 50%; }
+.switch input:checked + .switch-slider { background-color: var(--primary); }
+.switch input:checked + .switch-slider:before { transform: translateX(20px); }
+
+/* --- Transaction search / filter --- */
+.txn-toolbar { padding: 0 20px 15px; }
+.txn-search-input { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border-color); border-radius: 12px; outline: none; background: var(--card-bg); color: var(--text-dark); margin-bottom: 12px; }
+.txn-filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.txn-filter-chip { flex-shrink: 0; padding: 8px 16px; border-radius: 20px; background: var(--card-bg); color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--border-color); white-space: nowrap; }
+.txn-filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+.txn-item { background: var(--card-bg); padding: 15px; border-radius: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.txn-item-desc { font-weight: 600; color: var(--text-dark); }
+.txn-item-date { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.txn-item-amount { color: var(--primary); font-weight: 700; text-align: right; }
+.txn-item-status { font-size: 10px; color: #4caf50; text-align: right; margin-top: 2px; }
+.empty-state { text-align: center; margin-top: 50px; color: var(--text-muted); }
+
+/* --- Referral --- */
+.referral-card { background: linear-gradient(135deg, var(--secondary), var(--primary)); border-radius: 20px; padding: 20px; color: white; margin-bottom: 20px; }
+.referral-code-box { background: rgba(255,255,255,0.15); border: 1.5px dashed rgba(255,255,255,0.6); border-radius: 12px; padding: 12px; font-size: 22px; font-weight: 700; letter-spacing: 3px; margin: 12px 0; }
+.referral-stats { display: flex; gap: 10px; margin-top: 15px; }
+.referral-stat-box { flex: 1; background: var(--bg-light); border-radius: 14px; padding: 14px; text-align: center; }
+.referral-stat-box .num { font-size: 22px; font-weight: 700; color: var(--primary); }
+.referral-stat-box .lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* --- Receipt --- */
+#receipt-card { background: var(--card-bg); border-radius: 16px; padding: 20px; text-align: left; }
+.receipt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border-color); font-size: 14px; }
+.receipt-row span:first-child { color: var(--text-muted); }
+.receipt-row span:last-child { color: var(--text-dark); font-weight: 600; text-align: right; }
+.receipt-status-success { color: #4caf50 !important; }
+
+/* --- Redesigned dashboard header --- */
+.new-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.logo-circle-sm { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+.welcome-text { font-size: 13px; color: var(--text-muted); }
+.welcome-name { font-size: 19px; font-weight: 700; color: var(--text-dark); }
+.notif-bell { position: relative; width: 42px; height: 42px; border-radius: 50%; background: var(--card-bg); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.08); flex-shrink: 0; }
+.notif-badge { position: absolute; top: -2px; right: -2px; background: #ff5722; color: white; font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+.package-label { text-align: center; font-weight: 700; color: var(--text-dark); margin-bottom: 15px; font-size: 15px; }
+
+/* --- Balance card v2 --- */
+.balance-card-v2 { background: linear-gradient(135deg, var(--primary), #b0104a); margin: 0 20px 20px; border-radius: 24px; padding: 25px; color: white; box-shadow: 0 10px 20px rgba(212, 20, 90, 0.25); }
+.balance-cols { display: flex; align-items: flex-start; }
+.balance-col { flex: 1; }
+.balance-divider { width: 1px; align-self: stretch; background: rgba(255,255,255,0.35); margin: 0 15px; }
+.balance-col .balance-label { font-size: 13px; opacity: 0.9; margin-bottom: 6px; }
+.balance-amount-row { display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+.balance-amount-row .eye-toggle { font-size: 15px; opacity: 0.85; cursor: pointer; }
+.btn-fund-wallet { width: 100%; margin-top: 22px; padding: 14px; border: none; border-radius: 14px; background: white; color: var(--primary); font-weight: 700; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* --- Services grid v2 (navy icons) --- */
+.services-grid-v2 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px 10px; }
+.service-icon-box-navy { width: 52px; height: 52px; background: #1a1f6e; color: white; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 20px; transition: var(--transition); }
+.service-card:active .service-icon-box-navy { transform: translateY(-4px); background: var(--primary); }
+.service-card span { line-height: 1.2; }
+
+/* --- Promo banner --- */
+.promo-banner { margin: 20px 20px 0; background: var(--bg-light); border: 1.5px solid var(--border-color); border-radius: 18px; padding: 16px 18px; cursor: pointer; color: var(--secondary); font-weight: 600; font-size: 13.5px; line-height: 1.5; }
+
+/* --- Language switcher --- */
+.lang-switcher { position: absolute; top: 16px; right: 16px; font-weight: 700; color: var(--text-dark); cursor: pointer; font-size: 14px; }
+.lang-menu { position: absolute; top: 26px; right: 0; background: var(--card-bg); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 6px; min-width: 140px; z-index: 50; }
+.lang-menu div { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-dark); white-space: nowrap; }
+.lang-menu div:hover { background: var(--bg-light); }
+
+/* --- Email verify banner --- */
+.verify-banner { background:#fff3cd; color:#7a5c00; padding:10px 20px; font-size:13px; margin:10px 20px 0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.verify-banner button { flex-shrink:0; background:#7a5c00; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; }
+
+/* --- Customer verification box (cable/electricity) --- */
+.verify-box { background: var(--bg-light); border-radius: 14px; padding: 14px; margin-top: 14px; font-size: 14px; }
+.verify-box .cust-name { font-weight: 700; color: var(--text-dark); margin-top: 6px; }
+.verify-box.hidden { display: none; }
+
+/* --- Fund wallet tabs (Paystack vs manual) --- */
+.fund-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.fund-tab { flex: 1; padding: 10px; text-align: center; border-radius: 10px; background: var(--bg-light); font-weight: 600; font-size: 13px; cursor: pointer; color: var(--text-muted); }
+.fund-tab.active { background: var(--primary); color: #fff; }
+
+/* --- Forgot PIN link --- */
+.forgot-pin-link { display:block; text-align:right; font-size:12px; color:var(--secondary); font-weight:600; text-decoration:none; margin:-8px 0 12px; cursor:pointer; }
+
+/* --- WhatsApp float --- */
+.whatsapp-float { position: fixed; bottom: 90px; right: calc(50% - 200px); background: #25d366; color: white; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 90; text-decoration: none; }
+@media (max-width: 480px) { .whatsapp-float { right: 20px; } }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+<div class="app-container">
+  <div id="toast">Message here</div>
+  <div id="blocked-banner" class="blocked-banner hidden">Your account has been blocked. Contact support.</div>
+
+  <!-- AUTH PAGE -->
+  <div id="page-auth" class="page active auth-page">
+    <div class="lang-switcher" onclick="toggleLangMenu()">
+      <span id="lang-current-label">En 🇬🇧</span> <i class="fa-solid fa-chevron-down" style="font-size:11px"></i>
+      <div class="lang-menu hidden" id="lang-menu">
+        <div onclick="setLanguage('en')">🇬🇧 English</div>
+        <div onclick="setLanguage('ha')">🇳🇬 Hausa</div>
+      </div>
+    </div>
+    <div class="logo-container">
+      <div class="logo-circle"><img class="app-logo-img" alt="Lasha Data logo"></div>
+      <h1 style="margin:10px 0 5px">Lasha Data</h1>
+      <p style="color:var(--text-muted); margin:0" data-i18n="authSubtitle">Your reliable VTU partner</p>
+    </div>
+    <div id="login-section">
+      <div class="form-group"><label data-i18n="emailLabel">Email Address</label><input type="email" id="auth-email" placeholder="name@example.com"></div>
+      <div class="form-group"><label data-i18n="passwordLabel">Password</label><input type="password" id="auth-pass" placeholder="••••••••"></div>
+      <a href="#" class="forgot-link" onclick="openForgotPassword(event)" data-i18n="forgotPassword">Forgot Password?</a>
+      <button class="btn-primary" id="btn-signin" onclick="handleAuth('login')" data-i18n="signIn">Sign In</button>
+      <p style="text-align:center; margin-top:20px; color:var(--text-dark)"><span data-i18n="newHere">New here?</span> <a href="#" onclick="toggleAuthMode(true)" style="color:var(--primary); font-weight:600; text-decoration:none" data-i18n="createAccount">Create Account</a></p>
+    </div>
+    <div id="register-section" class="hidden">
+      <div class="form-group"><label data-i18n="fullNameLabel">Full Name</label><input type="text" id="reg-name" placeholder="John Doe"></div>
+      <div class="form-group"><label data-i18n="phoneLabel">Phone Number</label><input type="tel" id="reg-phone" maxlength="11" placeholder="08012345678" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"></div>
+      <div class="form-group"><label data-i18n="emailLabel">Email Address</label><input type="email" id="reg-email" placeholder="name@example.com"></div>
+      <div class="form-group"><label data-i18n="passwordLabel">Password</label><input type="password" id="reg-pass" placeholder="••••••••"></div>
+      <div class="form-group"><label data-i18n="referralLabel">Referral Code (optional)</label><input type="text" id="reg-ref" placeholder="e.g. AB12CD" style="text-transform:uppercase"></div>
+      <button class="btn-primary" id="btn-register" onclick="handleAuth('register')" data-i18n="registerNow">Register Now</button>
+      <p style="text-align:center; margin-top:20px; color:var(--text-dark)"><span data-i18n="alreadyHaveAccount">Already have an account?</span> <a href="#" onclick="toggleAuthMode(false)" style="color:var(--primary); font-weight:600; text-decoration:none" data-i18n="signIn">Sign In</a></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page">
+    <div class="new-header">
+      <div class="header-left">
+        <div class="logo-circle-sm" id="header-logo"><img class="app-logo-img" alt="Lasha Data logo"></div>
+        <div>
+          <div class="welcome-text">Welcome!</div>
+          <div class="welcome-name" id="welcome-name">User 👋</div>
+        </div>
+      </div>
+      <div class="notif-bell" onclick="openNotifications()">
+        <i class="fa-solid fa-bell"></i>
+        <span class="notif-badge hidden" id="notif-badge">0</span>
+      </div>
+    </div>
+    <div class="package-label">User Package: <span id="package-label">Standard</span></div>
+
+    <div id="verify-email-banner" class="verify-banner hidden">
+      <span><i class="fa-solid fa-envelope"></i> <span data-i18n="verifyEmailMsg">Please verify your email address.</span></span>
+      <button onclick="resendVerificationEmail()" data-i18n="resend">Resend</button>
+    </div>
+
+    <div id="pin-setup-banner" class="notif-banner hidden" style="cursor:pointer" onclick="navigateTo('profile'); openChangePin();">
+      <i class="fa-solid fa-lock"></i> Set your 4-digit Transaction PIN to start buying data, airtime and more — tap here
+    </div>
+
+    <div class="balance-card-v2">
+      <div class="balance-cols">
+        <div class="balance-col">
+          <div class="balance-label">Account Balance</div>
+          <div class="balance-amount-row"><span id="dash-balance">₦0.00</span><i class="fa-solid fa-eye eye-toggle" id="balance-eye" onclick="toggleAmountVisibility('balance')"></i></div>
+        </div>
+        <div class="balance-divider"></div>
+        <div class="balance-col">
+          <div class="balance-label">Referral Bonus</div>
+          <div class="balance-amount-row"><span id="dash-referral">₦0.00</span><i class="fa-solid fa-eye eye-toggle" id="referral-eye" onclick="toggleAmountVisibility('referral')"></i></div>
+        </div>
+      </div>
+      <button class="btn-fund-wallet" onclick="openModal('deposit-modal')"><i class="fa-solid fa-circle-plus"></i> Fund Wallet</button>
+    </div>
+
+    <div class="account-info-card" id="va-card-dashboard">
+      <span style="opacity:0.8; font-size:12px">DEPOSIT ACCOUNT</span>
+      <strong><span id="va-number-dashboard">Setting up...</span> <i class="fa-regular fa-copy" style="font-size:13px; cursor:pointer; opacity:0.85" onclick="copyAccountNumber()"></i></strong>
+      <span id="va-bankname-dashboard">-</span>
+      <div id="va-status-row-dashboard" style="margin-top:10px; font-size:12px; background:rgba(255,255,255,0.1); padding:8px; border-radius:8px"><i class="fa-solid fa-circle-info"></i> 1% charge (cap at ₦50)</div>
+    </div>
+
+    <div class="services-section">
+      <div class="section-title">Quick Services</div>
+      <div class="services-grid-v2">
+        <div class="service-card" onclick="openService('data')"><div class="service-icon-box-navy"><i class="fa-solid fa-globe"></i></div><span>Data</span></div>
+        <div class="service-card" onclick="openService('airtime')"><div class="service-icon-box-navy"><i class="fa-solid fa-phone"></i></div><span>Airtime</span></div>
+        <div class="service-card" onclick="openService('cable')"><div class="service-icon-box-navy"><i class="fa-solid fa-tv"></i></div><span>Cable</span></div>
+        <div class="service-card" onclick="openService('electricity')"><div class="service-icon-box-navy"><i class="fa-solid fa-lightbulb"></i></div><span>Electricity</span></div>
+        <div class="service-card" onclick="showToast('Coming soon')"><div class="service-icon-box-navy"><i class="fa-solid fa-credit-card"></i></div><span>Data Card</span></div>
+        <div class="service-card" onclick="openRedeemCoupon()"><div class="service-icon-box-navy"><i class="fa-solid fa-wallet"></i></div><span>Bonus to wallet</span></div>
+        <div class="service-card" onclick="showToast('Coming soon')"><div class="service-icon-box-navy"><i class="fa-solid fa-arrows-rotate"></i></div><span>Airtime to cash</span></div>
+        <div class="service-card" onclick="showToast('Coming soon')"><div class="service-icon-box-navy"><i class="fa-solid fa-code-compare"></i></div><span>Recharge Pin</span></div>
+        <div class="service-card" onclick="showToast('Coming soon')"><div class="service-icon-box-navy"><i class="fa-solid fa-book"></i></div><span>Edu Pin</span></div>
+        <div class="service-card" onclick="showToast('Coming soon')"><div class="service-icon-box-navy"><i class="fa-solid fa-arrow-up-right-from-square"></i></div><span>Affiliate Website</span></div>
+        <div class="service-card" onclick="openReferral()"><div class="service-icon-box-navy"><i class="fa-solid fa-user-group"></i></div><span>My Referrals</span></div>
+        <div class="service-card" onclick="navigateTo('profile')"><div class="service-icon-box-navy"><i class="fa-solid fa-ellipsis"></i></div><span>More services</span></div>
+      </div>
+    </div>
+
+    <div class="promo-banner" onclick="copyReferralLink()">
+      Refer people and earn per transactions they made.<br>(Tap to copy your referral link)
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div id="page-wallet" class="page">
+    <div class="page-header"><div class="back-btn" onclick="navigateTo('dashboard')"><i class="fa-solid fa-arrow-left"></i></div><h2 style="margin:0">Wallet</h2></div>
+    <div class="balance-card-v2" style="margin-top:0">
+      <div class="balance-cols">
+        <div class="balance-col">
+          <div class="balance-label">Account Balance</div>
+          <div class="balance-amount-row"><span id="wallet-balance">₦0.00</span></div>
+        </div>
+        <div class="balance-divider"></div>
+        <div class="balance-col">
+          <div class="balance-label">Referral Bonus</div>
+          <div class="balance-amount-row"><span id="wallet-referral">₦0.00</span></div>
+        </div>
+      </div>
+      <button class="btn-fund-wallet" onclick="openModal('deposit-modal')"><i class="fa-solid fa-circle-plus"></i> Fund Wallet</button>
+    </div>
+    <div class="account-info-card" id="va-card-wallet">
+      <span style="opacity:0.8; font-size:12px">DEPOSIT ACCOUNT</span>
+      <strong><span id="va-number-wallet">Setting up...</span> <i class="fa-regular fa-copy" style="font-size:13px; cursor:pointer; opacity:0.85" onclick="copyAccountNumber()"></i></strong>
+      <span id="va-bankname-wallet">-</span>
+      <div id="va-status-row-wallet" style="margin-top:10px; font-size:12px; background:rgba(255,255,255,0.1); padding:8px; border-radius:8px"><i class="fa-solid fa-circle-info"></i> 1% charge (cap at ₦50)</div>
+    </div>
+    <div class="content-box" style="cursor:pointer" onclick="navigateTo('transactions')">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div><i class="fa-solid fa-history" style="color:var(--primary); margin-right:10px"></i>View Transaction History</div>
+        <i class="fa-solid fa-chevron-right" style="color:#ccc"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE PAGE -->
+  <div id="page-service" class="page">
+    <div class="page-header"><div class="back-btn" onclick="navigateTo('dashboard')"><i class="fa-solid fa-arrow-left"></i></div><h2 id="service-title" style="margin:0">Service</h2></div>
+    <div class="content-box"><div id="service-form"></div><button class="btn-primary" style="margin-top:20px" id="service-btn" onclick="initiateTransaction()">Continue</button></div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div id="page-transactions" class="page">
+    <div class="page-header"><div class="back-btn" onclick="navigateTo('dashboard')"><i class="fa-solid fa-arrow-left"></i></div><h2 style="margin:0">History</h2></div>
+    <div class="txn-toolbar">
+      <input type="text" class="txn-search-input" id="txn-search" placeholder="Search transactions..." oninput="filterTransactions(this.value)">
+      <div class="txn-filter-row" id="txn-filter-row">
+        <div class="txn-filter-chip active" data-filter="all" onclick="setTxnFilter('all')">All</div>
+        <div class="txn-filter-chip" data-filter="data" onclick="setTxnFilter('data')">Data</div>
+        <div class="txn-filter-chip" data-filter="airtime" onclick="setTxnFilter('airtime')">Airtime</div>
+        <div class="txn-filter-chip" data-filter="cable" onclick="setTxnFilter('cable')">Cable</div>
+        <div class="txn-filter-chip" data-filter="electricity" onclick="setTxnFilter('electricity')">Power</div>
+      </div>
+    </div>
+    <div id="txn-list" style="padding:0 20px"></div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="page-profile" class="page">
+    <div class="page-header"><div class="back-btn" onclick="navigateTo('dashboard')"><i class="fa-solid fa-arrow-left"></i></div><h2 style="margin:0">Profile</h2></div>
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">U</div>
+      <h2 id="profile-name" style="margin:0 0 4px">User</h2>
+      <span id="profile-email" style="color:var(--text-muted); font-size:14px">user@example.com</span>
+    </div>
+    <div class="profile-list">
+      <div class="profile-item"><div class="profile-item-left"><i class="fa-solid fa-moon"></i><span>Dark Mode</span></div>
+        <label class="switch"><input type="checkbox" id="dark-mode-toggle" onchange="toggleDarkMode(this.checked)"><span class="switch-slider"></span></label>
+      </div>
+      <div class="profile-item" onclick="openReferral()"><div class="profile-item-left"><i class="fa-solid fa-users"></i><span>Refer & Earn</span></div><i class="fa-solid fa-chevron-right chevron"></i></div>
+      <div class="profile-item" onclick="openEditName()"><div class="profile-item-left"><i class="fa-solid fa-user-pen"></i><span>Edit Name</span></div><i class="fa-solid fa-chevron-right chevron"></i></div>
+      <div class="profile-item" onclick="openChangePin()"><div class="profile-item-left"><i class="fa-solid fa-lock"></i><span id="pin-profile-label">Change Transaction PIN</span></div><i class="fa-solid fa-chevron-right chevron"></i></div>
+      <div class="profile-item" onclick="openForgotPassword()"><div class="profile-item-left"><i class="fa-solid fa-key"></i><span>Reset Password</span></div><i class="fa-solid fa-chevron-right chevron"></i></div>
+      <div class="profile-item" onclick="openRedeemCoupon()"><div class="profile-item-left"><i class="fa-solid fa-gift"></i><span>Redeem Coupon</span></div><i class="fa-solid fa-chevron-right chevron"></i></div>
+    </div>
+    <div class="profile-list"><div class="profile-item danger" onclick="logout()"><div class="profile-item-left"><i class="fa-solid fa-right-from-bracket"></i><span>Log Out</span></div></div></div>
+  </div>
+
+  <div class="bottom-nav hidden" id="main-nav">
+    <div class="nav-item active" data-nav="dashboard" onclick="navigateTo('dashboard')"><i class="fa-solid fa-house"></i><span>Home</span></div>
+    <div class="nav-item" data-nav="transactions" onclick="navigateTo('transactions')"><i class="fa-solid fa-right-left"></i><span>Transactions</span></div>
+    <div class="nav-item" data-nav="wallet" onclick="navigateTo('wallet')"><i class="fa-solid fa-wallet"></i><span>Wallet</span></div>
+    <div class="nav-item" data-nav="profile" onclick="navigateTo('profile')"><i class="fa-solid fa-user"></i><span>Profile</span></div>
+  </div>
+
+  <a href="#" class="whatsapp-float hidden" id="whatsapp-float" onclick="openWhatsappSupport(event)"><i class="fa-brands fa-whatsapp"></i></a>
+
+  <!-- DEPOSIT MODAL -->
+  <div class="modal-overlay" id="deposit-modal">
+    <div class="modal-content">
+      <h3>Fund Wallet</h3>
+      <div class="fund-tabs">
+        <div class="fund-tab active" id="fund-tab-paystack" onclick="setFundTab('paystack')">Pay Instantly</div>
+        <div class="fund-tab" id="fund-tab-manual" onclick="setFundTab('manual')">Bank Transfer</div>
+      </div>
+
+      <div id="fund-paystack-view">
+        <p style="color:var(--text-muted); font-size:14px">Fund your wallet instantly by card, bank, or transfer via Paystack.</p>
+        <div class="form-group" style="text-align:left"><label>Amount (₦)</label><input type="number" id="paystack-amount" placeholder="e.g. 2000"></div>
+        <button class="btn-primary" id="btn-paystack" onclick="payWithPaystack()">Pay with Paystack</button>
+      </div>
+
+      <div id="fund-manual-view" class="hidden">
+        <p style="color:var(--text-muted); font-size:14px">Transfer to the account below, then tell us how much you sent so we can confirm and credit your wallet.</p>
+        <div style="background:var(--bg-light); padding:20px; border-radius:16px; margin:20px 0; text-align:left">
+          <div style="font-size:12px; color:var(--text-muted)">Bank Name</div><div style="font-weight:600; margin-bottom:10px">PalmPay</div>
+          <div style="font-size:12px; color:var(--text-muted)">Account Number</div><div style="font-size:22px; font-weight:700; color:var(--primary)">6695847635</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:10px">Account Name</div><div style="font-weight:600">Munadata - Meenatdral</div>
+        </div>
+        <div class="form-group" style="text-align:left"><label>Amount Sent (₦)</label><input type="number" id="deposit-amount" placeholder="e.g. 2000"></div>
+        <button class="btn-primary" id="btn-deposit" onclick="submitDeposit()">I Have Sent This Amount</button>
+      </div>
+
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('deposit-modal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="pin-modal">
+    <div class="modal-content">
+      <h3 id="pin-modal-title">Enter PIN</h3>
+      <input type="password" id="pin-input" maxlength="4" style="width:100%; padding:15px; text-align:center; font-size:24px; border-radius:12px; border:1px solid var(--border-color); outline:none; background:var(--card-bg); color:var(--text-dark)">
+      <button class="btn-primary" style="margin-top:20px" id="btn-confirm-pin" onclick="confirmTransaction()">Confirm</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('pin-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="forgot-password-modal">
+    <div class="modal-content">
+      <div style="font-size:36px; color:var(--primary); margin-bottom:10px"><i class="fa-solid fa-key"></i></div>
+      <h3>Reset Password</h3>
+      <p style="color:var(--text-muted); font-size:14px">Enter your account email and we'll send you a reset link.</p>
+      <div class="form-group" style="text-align:left; margin-top:15px"><input type="email" id="forgot-email" placeholder="name@example.com" style="width:100%; padding:14px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <button class="btn-primary" onclick="handleForgotPassword()">Send Reset Link</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('forgot-password-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="edit-name-modal">
+    <div class="modal-content">
+      <h3>Edit Name</h3>
+      <div class="form-group" style="text-align:left; margin-top:15px"><input type="text" id="edit-name-input" placeholder="Your name" style="width:100%; padding:14px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <button class="btn-primary" onclick="saveDisplayName()">Save</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('edit-name-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="change-pin-modal">
+    <div class="modal-content">
+      <h3 id="change-pin-modal-title">Change Transaction PIN</h3>
+      <div class="form-group" id="current-pin-group" style="text-align:left; margin-top:15px"><label>Current PIN</label><input type="password" id="current-pin-input" maxlength="4" style="width:100%; padding:14px; text-align:center; font-size:20px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <a href="#" class="forgot-pin-link hidden" id="forgot-pin-link" onclick="startPinReset(event)">Forgot current PIN?</a>
+      <div class="form-group" style="text-align:left"><label id="new-pin-label">New PIN</label><input type="password" id="new-pin-input" maxlength="4" style="width:100%; padding:14px; text-align:center; font-size:20px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <div class="form-group" style="text-align:left"><label>Confirm PIN</label><input type="password" id="confirm-pin-input" maxlength="4" style="width:100%; padding:14px; text-align:center; font-size:20px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <button class="btn-primary" id="btn-save-pin" onclick="saveNewPin()">Update PIN</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('change-pin-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="pin-reset-modal">
+    <div class="modal-content">
+      <h3>Reset Transaction PIN</h3>
+      <p style="color:var(--text-muted); font-size:14px">We sent a 6-digit code to your email. Enter it below along with your new PIN.</p>
+      <div class="form-group" style="text-align:left; margin-top:15px"><label>Code from email</label><input type="text" id="pin-reset-code" maxlength="6" style="width:100%; padding:14px; text-align:center; font-size:20px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <div class="form-group" style="text-align:left"><label>New PIN</label><input type="password" id="pin-reset-newpin" maxlength="4" style="width:100%; padding:14px; text-align:center; font-size:20px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; background:var(--card-bg); color:var(--text-dark)"></div>
+      <button class="btn-primary" id="btn-confirm-pin-reset" onclick="submitPinReset()">Reset PIN</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('pin-reset-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="coupon-modal">
+    <div class="modal-content">
+      <h3>Redeem Coupon</h3>
+      <div class="form-group" style="text-align:left; margin-top:15px"><input type="text" id="coupon-input" placeholder="Enter coupon code" style="width:100%; padding:14px; border:1.5px solid var(--border-color); border-radius:12px; outline:none; text-transform:uppercase; background:var(--card-bg); color:var(--text-dark)"></div>
+      <button class="btn-primary" id="btn-redeem-coupon" onclick="redeemCoupon()">Redeem</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('coupon-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- REFERRAL MODAL -->
+  <div class="modal-overlay" id="referral-modal">
+    <div class="modal-content" style="max-width:380px">
+      <h3><i class="fa-solid fa-users" style="color:var(--primary)"></i> Refer & Earn</h3>
+      <div class="referral-card">
+        <div style="font-size:13px; opacity:0.9">Share your code — you both earn a bonus when a friend signs up!</div>
+        <div class="referral-code-box" id="referral-code-display">------</div>
+        <button class="btn-white" style="width:100%" onclick="copyReferralLink()"><i class="fa-solid fa-copy"></i> Copy Invite Link</button>
+      </div>
+      <div class="referral-stats">
+        <div class="referral-stat-box"><div class="num" id="referral-count">0</div><div class="lbl">Friends Joined</div></div>
+        <div class="referral-stat-box"><div class="num" id="referral-earned">₦0</div><div class="lbl">Total Earned</div></div>
+      </div>
+      <button class="btn-white" style="margin-top:15px; color:var(--text-muted); background:transparent; border:1.5px solid var(--border-color)" onclick="closeModal('referral-modal')">Close</button>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal-overlay" id="receipt-modal">
+    <div class="modal-content" style="max-width:360px">
+      <div id="receipt-card">
+        <div style="text-align:center; margin-bottom:10px">
+          <div class="logo-circle" style="width:50px; height:50px; font-size:24px; margin:0 auto 8px"><img class="app-logo-img" alt="Lasha Data logo"></div>
+          <div style="font-weight:700; font-size:16px; color:var(--text-dark)">Lasha Data</div>
+          <div class="receipt-status-success" style="font-size:13px; font-weight:600; margin-top:4px" id="receipt-status">SUCCESSFUL</div>
+        </div>
+        <div style="text-align:center; font-size:26px; font-weight:700; color:var(--primary); margin:15px 0" id="receipt-amount">₦0</div>
+        <div class="receipt-row"><span>Description</span><span id="receipt-desc">-</span></div>
+        <div class="receipt-row"><span>Reference</span><span id="receipt-ref">-</span></div>
+        <div class="receipt-row"><span>Date</span><span id="receipt-date">-</span></div>
+        <div class="receipt-row" style="border-bottom:none"><span>Status</span><span class="receipt-status-success" id="receipt-status-row">Success</span></div>
+      </div>
+      <button class="btn-primary" style="margin-top:20px" onclick="shareReceipt()"><i class="fa-solid fa-share-nodes"></i> Share / Download Receipt</button>
+      <button class="btn-white" style="margin-top:10px; color:var(--text-muted)" onclick="closeModal('receipt-modal')">Close</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal-content">
+      <div style="width:60px; height:60px; background:#4caf50; color:white; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:15px"><i class="fa-solid fa-check"></i></div>
+      <h3>Success!</h3>
+      <p id="success-msg" style="color:var(--text-muted); font-size:14px; margin-bottom:20px">Transaction completed</p>
+      <button class="btn-primary" onclick="closeModal('success-modal'); navigateTo('dashboard')">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendPasswordResetEmail, sendEmailVerification, updateProfile } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, onSnapshot, collection, addDoc, query, where, orderBy, limit, serverTimestamp, increment, runTransaction } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-functions.js";
+
+// NOTE: use the SAME firebaseConfig as your admin panel so both apps share one project/database.
+const firebaseConfig = {
+  apiKey: "AIzaSyDRa2gKYpL5FzXSPLm6hoJOd0waZmwEAOw",
+  authDomain: "vtu-app-sign-up.firebaseapp.com",
+  projectId: "vtu-app-sign-up",
+  storageBucket: "vtu-app-sign-up.firebasestorage.app",
+  messagingSenderId: "769828960777",
+  appId: "1:769828960777:web:537c1109286c288089d6d8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const fns = getFunctions(app);
+setPersistence(auth, browserLocalPersistence);
+
+// TODO: replace with your real Paystack PUBLIC key (starts with pk_)
+const PAYSTACK_PUBLIC_KEY = "pk_test_replace_me";
+
+const callPurchaseService = httpsCallable(fns, 'purchaseService');
+const callVerifyCustomer = httpsCallable(fns, 'verifyCustomer');
+const callGetVariations = httpsCallable(fns, 'getVariations');
+const callRedeemCoupon = httpsCallable(fns, 'redeemCoupon');
+const callSendPinResetCode = httpsCallable(fns, 'sendPinResetCode');
+const callConfirmPinReset = httpsCallable(fns, 'confirmPinReset');
+const callRetryVirtualAccount = httpsCallable(fns, 'retryVirtualAccount');
+
+const LOGO_DATA_URI = "PASTE_YOUR_ORIGINAL_LOGO_DATA_URI_HERE"; // I could not retype the ~48KB base64 logo without risking corruption -- copy the exact LOGO_DATA_URI value from your original file and paste it here (keep the quotes). Used as the fallback logo whenever no logo has been uploaded in the admin panel (App Branding tab), or while that upload is still loading.
+
+function setAppLogo(url) {
+  document.querySelectorAll('.app-logo-img').forEach(img => { img.src = url; });
+  let favicon = document.getElementById('app-favicon');
+  if (!favicon) {
+    favicon = document.createElement('link');
+    favicon.id = 'app-favicon';
+    favicon.rel = 'icon';
+    document.head.appendChild(favicon);
+  }
+  favicon.href = url;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setAppLogo(LOGO_DATA_URI);
+  applyTranslations();
+
+  // Live-sync the logo with whatever the admin panel's "App Branding" tab
+  // has set at settings/branding.logoUrl — updates immediately, even while
+  // the app is already open, with no reload needed. Falls back to the
+  // built-in default logo if no custom logo has been uploaded (or it was
+  // removed). This doesn't require sign-in, so make sure your Firestore
+  // rules allow public read of settings/branding (it holds no secrets).
+  onSnapshot(doc(db, 'settings', 'branding'), (snap) => {
+    const url = snap.exists() && snap.data().logoUrl;
+    setAppLogo(url || LOGO_DATA_URI);
+  }, (err) => {
+    console.error('Branding listener error:', err);
+    // keep the default logo already set — don't block the app over this
+  });
+});
+
+const REFERRAL_BONUS = 100;   // credited to the referrer (informational — payout now happens server-side)
+const WELCOME_BONUS = 50;     // credited to the new user who used a code (informational — payout now happens server-side)
+const SUPPORT_WHATSAPP_NUMBER = '2340000000000'; // TODO: replace with your real WhatsApp number (with country code, no +)
+
+// Fallback plans shown until the admin panel syncs real ones from VTpass
+// (Data Plans tab in admin.html). variation_code MUST match VTpass's exact
+// code for your account before a purchase will actually work.
+const DEFAULT_PLANS = {
+  'mtn-data': [{id:1,n:'500MB',p:150,variation_code:''},{id:2,n:'1GB',p:280,variation_code:''},{id:3,n:'2GB',p:550,variation_code:''},{id:4,n:'5GB',p:1300,variation_code:''}],
+  'glo-data': [{id:5,n:'1GB',p:250,variation_code:''},{id:6,n:'2GB',p:500,variation_code:''},{id:7,n:'5GB',p:1200,variation_code:''}],
+  'airtel-data': [{id:8,n:'1GB',p:300,variation_code:''},{id:9,n:'3GB',p:900,variation_code:''},{id:10,n:'5GB',p:1400,variation_code:''}],
+  'etisalat-data': [{id:11,n:'500MB',p:200,variation_code:''},{id:12,n:'1.5GB',p:600,variation_code:''},{id:13,n:'3GB',p:1100,variation_code:''}],
+  'dstv': [{id:21,n:'Padi',p:4400,variation_code:''},{id:22,n:'Yanga',p:6000,variation_code:''},{id:23,n:'Compact',p:19000,variation_code:''}],
+  'gotv': [{id:31,n:'Smallie',p:1900,variation_code:''},{id:32,n:'Jinja',p:3900,variation_code:''},{id:33,n:'Max',p:6800,variation_code:''}],
+  'startimes': [{id:41,n:'Nova',p:1900,variation_code:''},{id:42,n:'Basic',p:3700,variation_code:''}]
+};
+
+// Airtime and Data use different VTpass serviceIDs for the same network
+const networks = [
+  { id: 'MTN', name: 'MTN', airtimeService: 'mtn', dataService: 'mtn-data', icon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/MTN_Logo.svg/800px-MTN_Logo.svg.png' },
+  { id: 'GLO', name: 'Glo', airtimeService: 'glo', dataService: 'glo-data', icon: 'https://upload.wikimedia.org/wikipedia/en/thumb/7/77/Globacom_Limited_Logo.svg/1200px-Globacom_Limited_Logo.svg.png' },
+  { id: 'AIRTEL', name: 'Airtel', airtimeService: 'airtel', dataService: 'airtel-data', icon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Airtel_logo_new.svg/1200px-Airtel_logo_new.svg.png' },
+  { id: '9MOBILE', name: '9Mobile', airtimeService: 'etisalat', dataService: 'etisalat-data', icon: 'https://upload.wikimedia.org/wikipedia/en/thumb/9/94/9mobile_logo.svg/1200px-9mobile_logo.svg.png' }
+];
+
+// Cable TV providers — VTpass serviceID doubles as the plan-catalogue key above
+const cableProviders = [
+  { id: 'dstv', name: 'DStv' },
+  { id: 'gotv', name: 'GOtv' },
+  { id: 'startimes', name: 'StarTimes' }
+];
+
+// Electricity discos — confirm the exact VTpass serviceIDs for your account;
+// these are the commonly used defaults.
+const electricityProviders = [
+  { id: 'ikeja-electric', name: 'Ikeja Electric' },
+  { id: 'eko-electric', name: 'Eko Electric' },
+  { id: 'abuja-electric', name: 'Abuja Electric' },
+  { id: 'kano-electric', name: 'Kano Electric' },
+  { id: 'ph-electric', name: 'Port Harcourt Electric' },
+  { id: 'jos-electric', name: 'Jos Electric' },
+  { id: 'ibadan-electric', name: 'Ibadan Electric' },
+  { id: 'kaduna-electric', name: 'Kaduna Electric' },
+  { id: 'enugu-electric', name: 'Enugu Electric' },
+  { id: 'benin-electric', name: 'Benin Electric' }
+];
+
+let state = {
+  user: null,
+  profile: null,       // live Firestore users/{uid} doc
+  dataPlans: DEFAULT_PLANS,
+  currentService: null,
+  selectedNetwork: 'MTN',
+  selectedPlan: null,
+  txnUnsub: null,
+  profileUnsub: null,
+  allTxns: [],
+  txnMap: {},
+  txnFilter: 'all',
+  txnSearch: '',
+  currentReceiptId: null,
+  amountsHidden: false,
+  latestNotification: null,
+  lastSeenNotifId: null,
+  language: 'en',
+  pendingBillersCode: null,
+  verifiedCustomerName: null,
+  selectedProvider: null,   // cable/electricity provider id (serviceID)
+  billType: 'prepaid',      // electricity only
+  customerVerified: false
+};
+
+// --- i18n --------------------------------------------------------------
+const I18N = {
+  en: {
+    authSubtitle: 'Your reliable VTU partner',
+    emailLabel: 'Email Address', passwordLabel: 'Password', fullNameLabel: 'Full Name',
+    phoneLabel: 'Phone Number',
+    referralLabel: 'Referral Code (optional)', forgotPassword: 'Forgot Password?',
+    signIn: 'Sign In', registerNow: 'Register Now', newHere: 'New here?',
+    createAccount: 'Create Account', alreadyHaveAccount: 'Already have an account?',
+    verifyEmailMsg: 'Please verify your email address.', resend: 'Resend'
+  },
+  ha: {
+    authSubtitle: 'Abokin VTU naka mai aminci',
+    emailLabel: 'Adireshin Imel', passwordLabel: 'Kalmar Sirri', fullNameLabel: 'Cikakken Suna',
+    phoneLabel: 'Lambar Waya',
+    referralLabel: 'Lambar Gayyata (na zaɓi)', forgotPassword: 'Ka manta Kalmar Sirri?',
+    signIn: 'Shiga', registerNow: 'Yi Rajista Yanzu', newHere: 'Sabo ne a nan?',
+    createAccount: 'Ƙirƙiri Asusu', alreadyHaveAccount: 'Kana da asusu?',
+    verifyEmailMsg: 'Da fatan za a tabbatar da adireshin imel ɗinka.', resend: 'Sake Aikawa'
+  }
+};
+function applyTranslations() {
+  const dict = I18N[state.language] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.innerText = dict[key];
+  });
+  const label = document.getElementById('lang-current-label');
+  if (label) label.innerText = state.language === 'ha' ? 'Ha 🇳🇬' : 'En 🇬🇧';
+}
+window.toggleLangMenu = () => document.getElementById('lang-menu').classList.toggle('hidden');
+window.setLanguage = async (lang) => {
+  state.language = lang;
+  applyTranslations();
+  document.getElementById('lang-menu').classList.add('hidden');
+  if (state.user) {
+    try { await updateDoc(doc(db, 'users', state.user.uid), { language: lang }); } catch (e) { /* ignore */ }
+  }
+};
+document.addEventListener('click', (e) => {
+  const menu = document.getElementById('lang-menu');
+  const switcher = document.querySelector('.lang-switcher');
+  if (menu && !menu.classList.contains('hidden') && switcher && !switcher.contains(e.target)) menu.classList.add('hidden');
+});
+
+// Pre-fill referral code from a shared link like ?ref=AB12CD
+(function prefillReferral() {
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref');
+  if (ref) {
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('reg-ref').value = ref.toUpperCase();
+      toggleAuthModeSafe(true);
+    });
+  }
+})();
+function toggleAuthModeSafe(isReg) {
+  const l = document.getElementById('login-section'), r = document.getElementById('register-section');
+  if (l && r) { l.classList.toggle('hidden', isReg); r.classList.toggle('hidden', !isReg); }
+}
+
+window.navigateTo = (pageId) => {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.getAttribute('data-nav') === pageId));
+  if (pageId === 'transactions') renderTransactions();
+  if (pageId === 'dashboard') updateDashboard();
+  if (pageId === 'wallet') updateDashboard();
+  if (pageId === 'profile') renderProfile();
+};
+
+window.showToast = (msg) => {
+  const toast = document.getElementById('toast');
+  toast.innerText = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+};
+
+window.openModal = (id) => document.getElementById(id).classList.add('active');
+window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+window.toggleAuthMode = (isReg) => toggleAuthModeSafe(isReg);
+
+function makeReferralCode(uid) {
+  return uid.slice(0, 6).toUpperCase();
+}
+
+// --- Loading state / double-tap protection ---
+function setLoading(btnId, loading, loadingText) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) {
+    if (btn.disabled) return; // already in-flight, ignore repeat calls
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${loadingText || 'Please wait...'}`;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.originalHtml) btn.innerHTML = btn.dataset.originalHtml;
+  }
+}
+function isBtnBusy(btnId) {
+  const btn = document.getElementById(btnId);
+  return !!(btn && btn.disabled);
+}
+
+// --- PIN hashing (SHA-256, salted with the user's uid) ---
+async function hashPin(pin, uid) {
+  const data = new TextEncoder().encode(`${pin}:${uid}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function isValidNGPhoneForm(phone) {
+  return /^0\d{10}$/.test((phone || '').trim());
+}
+
+window.handleAuth = async (type) => {
+  const btnId = type === 'login' ? 'btn-signin' : 'btn-register';
+  if (isBtnBusy(btnId)) return; // double-tap guard
+  setLoading(btnId, true, type === 'login' ? 'Signing in...' : 'Creating account...');
+  try {
+    if (type === 'login') {
+      await signInWithEmailAndPassword(auth, document.getElementById('auth-email').value, document.getElementById('auth-pass').value);
+    } else {
+      const name = document.getElementById('reg-name').value.trim() || 'User';
+      const phone = document.getElementById('reg-phone').value.trim();
+      if (!isValidNGPhoneForm(phone)) {
+        setLoading(btnId, false);
+        return showToast('Enter a valid 11-digit phone number (e.g. 08012345678)');
+      }
+      const refInput = (document.getElementById('reg-ref').value || '').trim().toUpperCase();
+      const cred = await createUserWithEmailAndPassword(auth, document.getElementById('reg-email').value, document.getElementById('reg-pass').value);
+      await updateProfile(cred.user, { displayName: name });
+
+      const myCode = makeReferralCode(cred.user.uid);
+
+      // NOTE: the referral bonus itself (crediting the referrer + this new
+      // user's welcome bonus) is now handled server-side by the
+      // `onUserCreate` Cloud Function, which validates the code and pays
+      // out using the Admin SDK. The client only records which code (if
+      // any) was used — it can no longer credit balances directly.
+      //
+      // `phone` is required here because the same `onUserCreate` trigger
+      // uses it to request this user's own dedicated virtual account
+      // number from the payment provider (see virtualAccountStatus below).
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        name, phone, email: cred.user.email, balance: 0, pinHash: null, status: 'active',
+        referralCode: myCode, referredBy: refInput || null, referralEarnings: 0,
+        package: 'Standard', darkMode: false, language: state.language, createdAt: serverTimestamp(),
+        virtualAccountStatus: 'pending'
+      });
+
+      try { await sendEmailVerification(cred.user); } catch (veErr) { /* non-fatal */ }
+      showToast('Account created! Check your email to verify your address.');
+    }
+  } catch (e) { showToast(e.message); } finally { setLoading(btnId, false); }
+};
+
+window.logout = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  state.user = user;
+  if (state.profileUnsub) { state.profileUnsub(); state.profileUnsub = null; }
+  if (state.txnUnsub) { state.txnUnsub(); state.txnUnsub = null; }
+
+  if (user) {
+    document.getElementById('welcome-name').innerText = `${user.displayName || user.email.split('@')[0]} 👋`;
+    document.getElementById('main-nav').classList.remove('hidden');
+    document.getElementById('whatsapp-float').classList.remove('hidden');
+    try { await user.reload(); } catch (e) { /* ignore */ }
+    updateVerifyEmailBanner();
+
+    try {
+      // Ensure a Firestore profile doc exists (covers users created before this update)
+      const userRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        await setDoc(userRef, {
+          name: user.displayName || user.email.split('@')[0], email: user.email, balance: 0, pinHash: null,
+          status: 'active', referralCode: makeReferralCode(user.uid), referredBy: null, referralEarnings: 0, package: 'Standard', darkMode: false, createdAt: serverTimestamp()
+        });
+      } else if (!snap.data().referralCode) {
+        await updateDoc(userRef, { referralCode: makeReferralCode(user.uid) });
+      }
+
+      // Live listener so admin-side balance/status/darkMode changes reflect instantly.
+      // Also auto-hashes any plain-text "pin" the admin panel writes (e.g. a PIN reset),
+      // so the admin panel itself never needs to change — it can keep writing plain "pin".
+      state.profileUnsub = onSnapshot(userRef, async (docSnap) => {
+        const data = docSnap.data() || null;
+        state.profile = data;
+        updateDashboard();
+        renderProfile();
+        applyDarkMode();
+        if (data && data.language && data.language !== state.language) {
+          state.language = data.language;
+          applyTranslations();
+        }
+        updateVerifyEmailBanner();
+        const blockedBanner = document.getElementById('blocked-banner');
+        if (data && data.status === 'blocked') {
+          blockedBanner.classList.remove('hidden');
+        } else {
+          blockedBanner.classList.add('hidden');
+        }
+        if (data && data.pin) {
+          // Admin panel (or a legacy record) wrote a plain-text PIN — convert it silently.
+          const newHash = await hashPin(data.pin, user.uid);
+          await updateDoc(userRef, { pinHash: newHash, pin: null });
+        }
+      }, (err) => {
+        console.error('Profile listener error:', err);
+        showToast('Could not sync your account — check your internet connection.');
+      });
+
+      loadDataPlans();
+      loadLatestNotification();
+    } catch (e) {
+      console.error('Profile load error:', e);
+      showToast('Signed in, but could not load your profile. Check your connection and try again.');
+    }
+
+    // Always show the dashboard once signed in, even if the profile load above failed —
+    // this is what previously left users stuck on the login screen after a successful login.
+    navigateTo('dashboard');
+  } else {
+    document.getElementById('main-nav').classList.add('hidden');
+    document.getElementById('whatsapp-float').classList.add('hidden');
+    document.getElementById('blocked-banner').classList.add('hidden');
+    document.body.classList.remove('dark-mode');
+    navigateTo('auth');
+  }
+});
+
+async function loadDataPlans() {
+  try {
+    for (const net of Object.keys(DEFAULT_PLANS)) {
+      const snap = await getDoc(doc(db, 'dataPlans', net));
+      if (snap.exists() && Array.isArray(snap.data().plans) && snap.data().plans.length) {
+        state.dataPlans[net] = snap.data().plans;
+      }
+    }
+  } catch (e) { /* fall back to defaults silently */ }
+}
+
+async function loadLatestNotification() {
+  try {
+    const q = query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(1));
+    onSnapshot(q, (qs) => {
+      const badge = document.getElementById('notif-badge');
+      if (qs.empty) { state.latestNotification = null; badge.classList.add('hidden'); return; }
+      const docSnap = qs.docs[0];
+      state.latestNotification = { id: docSnap.id, message: docSnap.data().message };
+      if (state.lastSeenNotifId !== docSnap.id) {
+        badge.innerText = '1';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    });
+  } catch (e) { /* ignore if collection missing */ }
+}
+
+window.openNotifications = () => {
+  if (!state.latestNotification) return showToast('No notifications yet');
+  showToast(state.latestNotification.message);
+  state.lastSeenNotifId = state.latestNotification.id;
+  document.getElementById('notif-badge').classList.add('hidden');
+};
+
+window.copyAccountNumber = async (e) => {
+  if (e) e.stopPropagation();
+  const number = state.profile && state.profile.virtualAccountNumber;
+  if (!number) return showToast('Your account is still being set up');
+  try { await navigator.clipboard.writeText(number); showToast('Account number copied!'); }
+  catch (err) { showToast(number); }
+};
+
+window.openWhatsappSupport = (e) => {
+  e.preventDefault();
+  window.open(`https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`, '_blank');
+};
+
+window.toggleAmountVisibility = (which) => {
+  state.amountsHidden = !state.amountsHidden;
+  updateDashboard();
+};
+
+function formatNaira(n) { return `₦${(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2})}`; }
+
+function updateDashboard() {
+  const bal = state.profile ? (state.profile.balance || 0) : 0;
+  const referralEarned = state.profile ? (state.profile.referralEarnings || 0) : 0;
+  const balText = state.amountsHidden ? '••••••' : formatNaira(bal);
+  const refText = state.amountsHidden ? '••••••' : formatNaira(referralEarned);
+
+  ['dash-balance', 'wallet-balance'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = balText; });
+  ['dash-referral', 'wallet-referral'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = refText; });
+
+  const eye = document.getElementById('balance-eye');
+  const refEye = document.getElementById('referral-eye');
+  if (eye) eye.className = `fa-solid ${state.amountsHidden ? 'fa-eye-slash' : 'fa-eye'} eye-toggle`;
+  if (refEye) refEye.className = `fa-solid ${state.amountsHidden ? 'fa-eye-slash' : 'fa-eye'} eye-toggle`;
+
+  const pkgEl = document.getElementById('package-label');
+  if (pkgEl) pkgEl.innerText = (state.profile && state.profile.package) || 'Standard';
+
+  const pinBanner = document.getElementById('pin-setup-banner');
+  if (pinBanner) pinBanner.classList.toggle('hidden', !!(state.profile && state.profile.pinHash));
+
+  updateVirtualAccountUI();
+}
+
+function updateVirtualAccountUI() {
+  const status = state.profile && state.profile.virtualAccountStatus;
+  const number = state.profile && state.profile.virtualAccountNumber;
+  const bank = state.profile && state.profile.virtualAccountBank;
+
+  ['dashboard', 'wallet'].forEach(scope => {
+    const numEl = document.getElementById(`va-number-${scope}`);
+    const bankEl = document.getElementById(`va-bankname-${scope}`);
+    const statusEl = document.getElementById(`va-status-row-${scope}`);
+    if (!numEl) return;
+
+    if (status === 'active' && number) {
+      numEl.innerText = number;
+      bankEl.innerText = bank || 'PalmPay';
+      statusEl.innerHTML = '<i class="fa-solid fa-circle-info"></i> 1% charge (cap at ₦50)';
+    } else if (status === 'failed') {
+      numEl.innerText = 'Not set up yet';
+      bankEl.innerText = 'Tap retry below';
+      statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Could not create your account — <a href="#" style="color:#fff;text-decoration:underline" onclick="retryVirtualAccountSetup(event)">tap to retry</a>';
+    } else {
+      // 'pending', 'creating', or not yet set
+      numEl.innerText = 'Setting up...';
+      bankEl.innerText = 'This can take a moment';
+      statusEl.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Your deposit account is being created';
+    }
+  });
+}
+
+window.retryVirtualAccountSetup = async (e) => {
+  if (e) e.preventDefault();
+  showToast('Retrying...');
+  try {
+    const result = await callRetryVirtualAccount();
+    if (result.data.status === 'active') showToast('Account ready!');
+    else showToast('Still not ready — please try again shortly.');
+  } catch (err) { showToast(err.message); }
+};
+
+function updateVerifyEmailBanner() {
+  const banner = document.getElementById('verify-email-banner');
+  if (!banner) return;
+  const verified = !!(auth.currentUser && auth.currentUser.emailVerified);
+  banner.classList.toggle('hidden', verified);
+}
+window.resendVerificationEmail = async () => {
+  try {
+    await sendEmailVerification(auth.currentUser);
+    showToast('Verification email sent — check your inbox.');
+  } catch (e) { showToast(e.message); }
+};
+
+function applyDarkMode() {
+  const on = !!(state.profile && state.profile.darkMode);
+  document.body.classList.toggle('dark-mode', on);
+  const toggle = document.getElementById('dark-mode-toggle');
+  if (toggle) toggle.checked = on;
+}
+
+window.toggleDarkMode = async (checked) => {
+  document.body.classList.toggle('dark-mode', checked);
+  if (state.user) {
+    try { await updateDoc(doc(db, 'users', state.user.uid), { darkMode: checked }); } catch (e) { /* ignore */ }
+  }
+};
+
+window.openForgotPassword = (e) => {
+  if (e) e.preventDefault();
+  const prefill = (state.user && state.user.email) || document.getElementById('auth-email')?.value || '';
+  document.getElementById('forgot-email').value = prefill;
+  openModal('forgot-password-modal');
+};
+
+window.handleForgotPassword = async () => {
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!email) return showToast('Enter your email address');
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showToast('Reset link sent — check your email');
+    closeModal('forgot-password-modal');
+  } catch (e) { showToast(e.message); }
+};
+
+function renderProfile() {
+  if (!state.user) return;
+  const name = (state.profile && state.profile.name) || state.user.displayName || state.user.email.split('@')[0];
+  document.getElementById('profile-name').innerText = name;
+  document.getElementById('profile-email').innerText = state.user.email;
+  document.getElementById('profile-avatar').innerText = name.charAt(0).toUpperCase();
+
+  const pinLabel = document.getElementById('pin-profile-label');
+  if (pinLabel) pinLabel.innerText = (state.profile && state.profile.pinHash) ? 'Change Transaction PIN' : 'Create Transaction PIN';
+}
+
+window.openEditName = () => {
+  const current = (state.profile && state.profile.name) || state.user.displayName || state.user.email.split('@')[0];
+  document.getElementById('edit-name-input').value = current;
+  openModal('edit-name-modal');
+};
+
+window.saveDisplayName = async () => {
+  const name = document.getElementById('edit-name-input').value.trim();
+  if (!name) return showToast('Enter a name');
+  try {
+    await updateProfile(auth.currentUser, { displayName: name });
+    await updateDoc(doc(db, 'users', state.user.uid), { name });
+    document.getElementById('welcome-name').innerText = `${name} 👋`;
+    closeModal('edit-name-modal');
+    showToast('Name updated');
+  } catch (e) { showToast(e.message); }
+};
+
+window.openChangePin = () => {
+  const hasPin = !!(state.profile && state.profile.pinHash);
+  document.getElementById('current-pin-group').classList.toggle('hidden', !hasPin);
+  document.getElementById('forgot-pin-link').classList.toggle('hidden', !hasPin);
+  document.getElementById('change-pin-modal-title').innerText = hasPin ? 'Change Transaction PIN' : 'Create Transaction PIN';
+  document.getElementById('new-pin-label').innerText = hasPin ? 'New PIN' : 'Choose a 4-digit PIN';
+  document.getElementById('btn-save-pin').innerText = hasPin ? 'Update PIN' : 'Create PIN';
+  document.getElementById('current-pin-input').value = '';
+  document.getElementById('new-pin-input').value = '';
+  document.getElementById('confirm-pin-input').value = '';
+  openModal('change-pin-modal');
+};
+
+window.startPinReset = async (e) => {
+  if (e) e.preventDefault();
+  if (isBtnBusy('forgot-pin-link')) return;
+  try {
+    await callSendPinResetCode();
+    closeModal('change-pin-modal');
+    document.getElementById('pin-reset-code').value = '';
+    document.getElementById('pin-reset-newpin').value = '';
+    openModal('pin-reset-modal');
+    showToast('Reset code sent to your email');
+  } catch (e2) { showToast(e2.message); }
+};
+
+window.submitPinReset = async () => {
+  if (isBtnBusy('btn-confirm-pin-reset')) return;
+  const code = document.getElementById('pin-reset-code').value.trim();
+  const newPin = document.getElementById('pin-reset-newpin').value.trim();
+  if (!/^\d{6}$/.test(code)) return showToast('Enter the 6-digit code');
+  if (!/^\d{4}$/.test(newPin)) return showToast('New PIN must be 4 digits');
+  setLoading('btn-confirm-pin-reset', true, 'Resetting...');
+  try {
+    await callConfirmPinReset({ code, newPin });
+    closeModal('pin-reset-modal');
+    showToast('PIN reset — you can now use your new PIN');
+  } catch (e) { showToast(e.message); } finally { setLoading('btn-confirm-pin-reset', false); }
+};
+
+window.saveNewPin = async () => {
+  if (isBtnBusy('btn-save-pin')) return; // double-tap guard
+  const hasPin = !!(state.profile && state.profile.pinHash);
+  const current = document.getElementById('current-pin-input').value;
+  const next = document.getElementById('new-pin-input').value;
+  const confirmPin = document.getElementById('confirm-pin-input').value;
+
+  if (!/^\d{4}$/.test(next)) return showToast('PIN must be exactly 4 digits');
+  if (next !== confirmPin) return showToast('PINs do not match');
+
+  setLoading('btn-save-pin', true, hasPin ? 'Updating...' : 'Creating...');
+  try {
+    if (hasPin) {
+      const currentHash = await hashPin(current, state.user.uid);
+      if (currentHash !== state.profile.pinHash) return showToast('Current PIN is incorrect');
+    }
+    const nextHash = await hashPin(next, state.user.uid);
+    await updateDoc(doc(db, 'users', state.user.uid), { pinHash: nextHash });
+    closeModal('change-pin-modal');
+    showToast(hasPin ? 'PIN updated' : 'Transaction PIN created! You can now buy data, airtime and more.');
+  } catch (e) { showToast(e.message); } finally { setLoading('btn-save-pin', false); }
+};
+
+window.openRedeemCoupon = () => {
+  document.getElementById('coupon-input').value = '';
+  openModal('coupon-modal');
+};
+
+window.redeemCoupon = async () => {
+  if (isBtnBusy('btn-redeem-coupon')) return; // double-tap guard
+  const code = document.getElementById('coupon-input').value.trim().toUpperCase();
+  if (!code) return showToast('Enter a coupon code');
+  setLoading('btn-redeem-coupon', true, 'Redeeming...');
+  try {
+    await callRedeemCoupon({ code });
+    closeModal('coupon-modal');
+    showToast('Coupon redeemed! Balance updated.');
+  } catch (e) { showToast(e.message); } finally { setLoading('btn-redeem-coupon', false); }
+};
+
+window.setFundTab = (tab) => {
+  document.getElementById('fund-tab-paystack').classList.toggle('active', tab === 'paystack');
+  document.getElementById('fund-tab-manual').classList.toggle('active', tab === 'manual');
+  document.getElementById('fund-paystack-view').classList.toggle('hidden', tab !== 'paystack');
+  document.getElementById('fund-manual-view').classList.toggle('hidden', tab !== 'manual');
+};
+
+window.payWithPaystack = () => {
+  if (isBtnBusy('btn-paystack')) return;
+  const amount = parseFloat(document.getElementById('paystack-amount').value);
+  if (isNaN(amount) || amount < 100) return showToast('Enter a valid amount (min ₦100)');
+  if (typeof PaystackPop === 'undefined') return showToast('Payment service failed to load — check your connection.');
+
+  setLoading('btn-paystack', true, 'Opening...');
+  const handler = PaystackPop.setup({
+    key: PAYSTACK_PUBLIC_KEY,
+    email: state.user.email,
+    amount: Math.round(amount * 100), // kobo
+    metadata: { uid: state.user.uid },
+    callback: (response) => {
+      setLoading('btn-paystack', false);
+      closeModal('deposit-modal');
+      showToast('Payment received — crediting your wallet...');
+      // The paystackWebhook Cloud Function credits the wallet server-side;
+      // the live users/{uid} listener will reflect the new balance automatically.
+    },
+    onClose: () => { setLoading('btn-paystack', false); }
+  });
+  handler.openIframe();
+};
+
+window.submitDeposit = async () => {
+  if (isBtnBusy('btn-deposit')) return; // double-tap guard
+  const amount = parseFloat(document.getElementById('deposit-amount').value);
+  if (isNaN(amount) || amount <= 0) return showToast('Enter a valid amount');
+  setLoading('btn-deposit', true, 'Submitting...');
+  try {
+    await addDoc(collection(db, 'deposits'), {
+      uid: state.user.uid, email: state.user.email, amount, status: 'pending', createdAt: serverTimestamp()
+    });
+    document.getElementById('deposit-amount').value = '';
+    closeModal('deposit-modal');
+    showToast('Submitted! We will confirm and credit your wallet shortly.');
+  } catch (e) { showToast(e.message); } finally { setLoading('btn-deposit', false); }
+};
+
+// --- Referral ---
+window.openReferral = async () => {
+  if (!state.user) return;
+  const code = (state.profile && state.profile.referralCode) || makeReferralCode(state.user.uid);
+  document.getElementById('referral-code-display').innerText = code;
+  document.getElementById('referral-count').innerText = '...';
+  document.getElementById('referral-earned').innerText = '...';
+  openModal('referral-modal');
+  try {
+    const q = query(collection(db, 'referrals'), where('referrerUid', '==', state.user.uid));
+    const snap = await getDocs(q);
+    let total = 0;
+    snap.forEach(d => { total += (d.data().bonus || 0); });
+    document.getElementById('referral-count').innerText = snap.size;
+    document.getElementById('referral-earned').innerText = `₦${total}`;
+  } catch (e) {
+    document.getElementById('referral-count').innerText = '0';
+    document.getElementById('referral-earned').innerText = '₦0';
+  }
+};
+
+window.copyReferralLink = async () => {
+  const code = (state.profile && state.profile.referralCode) || makeReferralCode(state.user.uid);
+  const link = `${window.location.origin}${window.location.pathname}?ref=${code}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    showToast('Invite link copied!');
+  } catch (e) {
+    showToast(link);
+  }
+};
+
+window.openService = (type) => {
+  if (state.profile && state.profile.status === 'blocked') return showToast('Your account is blocked');
+  if (!(state.profile && state.profile.pinHash)) {
+    showToast('Please create your Transaction PIN first');
+    navigateTo('profile');
+    return openChangePin();
+  }
+  state.currentService = type;
+  state.selectedNetwork = 'MTN';
+  state.selectedProvider = (type === 'cable') ? cableProviders[0].id : (type === 'electricity' ? electricityProviders[0].id : null);
+  state.selectedPlan = null;
+  state.billType = 'prepaid';
+  state.customerVerified = false;
+  state.verifiedCustomerName = null;
+  const titles = { data: 'Buy Data', airtime: 'Buy Airtime', cable: 'Cable TV', electricity: 'Electricity' };
+  document.getElementById('service-title').innerText = titles[type] || 'Service';
+
+  let html = '';
+
+  if (type === 'airtime' || type === 'data') {
+    html += `
+      <label style="font-size:14px; color:var(--text-muted)">Select Network</label>
+      <div class="network-selector">
+        ${networks.map(n => `
+          <div class="net-opt ${n.id === state.selectedNetwork ? 'active' : ''}" data-id="${n.id}" onclick="selectNetwork('${n.id}')">
+            <img src="${n.icon}" alt="${n.name}"><span style="font-size:10px">${n.name}</span>
+          </div>`).join('')}
+      </div>
+      <div class="form-group" style="margin-top:20px"><label>Phone Number</label><input type="tel" id="srv-phone" maxlength="11" placeholder="08012345678" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,11)"></div>
+    `;
+    if (type === 'data') {
+      html += `<div id="plan-container" class="plan-list"></div>`;
+    } else {
+      html += `<div class="form-group"><label>Amount (₦)</label><input type="number" id="srv-amount" placeholder="Min ₦50"></div>`;
+    }
+  } else if (type === 'cable') {
+    html += `
+      <label style="font-size:14px; color:var(--text-muted)">Select Provider</label>
+      <div class="network-selector">
+        ${cableProviders.map(p => `
+          <div class="net-opt ${p.id === state.selectedProvider ? 'active' : ''}" data-id="${p.id}" onclick="selectProvider('${p.id}')">
+            <span style="font-size:12px;font-weight:700">${p.name}</span>
+          </div>`).join('')}
+      </div>
+      <div class="form-group" style="margin-top:20px"><label>Smart Card Number</label><input type="tel" id="srv-billerscode" placeholder="Enter smart card number" oninput="onBillersCodeChange()"></div>
+      <div class="verify-box hidden" id="verify-box"><div>Account holder</div><div class="cust-name" id="verify-cust-name">-</div></div>
+      <div id="plan-container" class="plan-list"></div>
+    `;
+  } else if (type === 'electricity') {
+    html += `
+      <label style="font-size:14px; color:var(--text-muted)">Select Disco</label>
+      <div class="network-selector" style="flex-wrap:wrap">
+        ${electricityProviders.map(p => `
+          <div class="net-opt ${p.id === state.selectedProvider ? 'active' : ''}" data-id="${p.id}" onclick="selectProvider('${p.id}')" style="flex:0 0 48%;margin-bottom:8px">
+            <span style="font-size:11px;font-weight:700">${p.name}</span>
+          </div>`).join('')}
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label>Meter Type</label>
+        <div class="network-selector">
+          <div class="net-opt active" data-billtype="prepaid" onclick="selectBillType('prepaid')"><span>Prepaid</span></div>
+          <div class="net-opt" data-billtype="postpaid" onclick="selectBillType('postpaid')"><span>Postpaid</span></div>
+        </div>
+      </div>
+      <div class="form-group"><label>Meter Number</label><input type="tel" id="srv-billerscode" placeholder="Enter meter number" oninput="onBillersCodeChange()"></div>
+      <div class="verify-box hidden" id="verify-box"><div>Account holder</div><div class="cust-name" id="verify-cust-name">-</div></div>
+      <div class="form-group"><label>Amount (₦)</label><input type="number" id="srv-amount" placeholder="Min ₦50"></div>
+    `;
+  }
+
+  document.getElementById('service-form').innerHTML = html;
+  if (type === 'data') renderPlans(networks[0].dataService);
+  if (type === 'cable') renderPlans(state.selectedProvider);
+  navigateTo('service');
+};
+
+window.selectNetwork = (id) => {
+  state.selectedNetwork = id;
+  document.querySelectorAll('.net-opt[data-id]').forEach(opt => opt.classList.toggle('active', opt.getAttribute('data-id') === id));
+  if (state.currentService === 'data') {
+    const net = networks.find(n => n.id === id);
+    renderPlans(net.dataService);
+  }
+};
+
+window.selectProvider = (id) => {
+  state.selectedProvider = id;
+  state.customerVerified = false;
+  document.getElementById('verify-box').classList.add('hidden');
+  document.querySelectorAll('.net-opt[data-id]').forEach(opt => opt.classList.toggle('active', opt.getAttribute('data-id') === id));
+  if (state.currentService === 'cable') { state.selectedPlan = null; renderPlans(id); }
+  const billersEl = document.getElementById('srv-billerscode');
+  if (billersEl && billersEl.value) onBillersCodeChange();
+};
+
+window.selectBillType = (val) => {
+  state.billType = val;
+  document.querySelectorAll('.net-opt[data-billtype]').forEach(opt => opt.classList.toggle('active', opt.getAttribute('data-billtype') === val));
+  state.customerVerified = false;
+  document.getElementById('verify-box').classList.add('hidden');
+};
+
+// Debounced customer verification for cable/electricity — calls the
+// verifyCustomer Cloud Function (wraps VTpass /merchant-verify)
+let verifyDebounce = null;
+window.onBillersCodeChange = () => {
+  state.customerVerified = false;
+  document.getElementById('verify-box').classList.add('hidden');
+  clearTimeout(verifyDebounce);
+  const code = document.getElementById('srv-billerscode').value.trim();
+  if (code.length < 10) return;
+  verifyDebounce = setTimeout(async () => {
+    try {
+      const res = await callVerifyCustomer({
+        serviceID: state.selectedProvider,
+        billersCode: code,
+        type: state.currentService === 'electricity' ? state.billType : undefined
+      });
+      state.customerVerified = true;
+      state.verifiedCustomerName = res.data.customerName;
+      document.getElementById('verify-cust-name').innerText = res.data.customerName || 'Verified';
+      document.getElementById('verify-box').classList.remove('hidden');
+    } catch (e) {
+      state.customerVerified = false;
+      showToast('Could not verify that number');
+    }
+  }, 600);
+};
+
+window.renderPlans = (serviceKey) => {
+  const plans = state.dataPlans[serviceKey] || [];
+  const container = document.getElementById('plan-container');
+  if (!container) return;
+  container.innerHTML = `
+    <label style="font-size:14px; color:var(--text-muted)">Select Plan</label>
+    ${plans.map(p => `<div class="plan-item" data-plan-id="${p.id}" onclick='selectPlan(${JSON.stringify(p)})'><span>${p.n}</span><span class="plan-price">₦${p.p}</span></div>`).join('')}
+  `;
+};
+
+window.selectPlan = (plan) => {
+  state.selectedPlan = { id: plan.id, name: plan.n, price: plan.p, variation_code: plan.variation_code };
+  document.querySelectorAll('.plan-item').forEach(item => item.classList.toggle('active', item.getAttribute('data-plan-id') == plan.id));
+};
+
+function isValidNGPhone(phone) {
+  const cleaned = (phone || '').trim();
+  return /^0\d{10}$/.test(cleaned); // 11 digits, starts with 0 (e.g. 08012345678)
+}
+
+window.initiateTransaction = () => {
+  const type = state.currentService;
+  const balance = state.profile ? (state.profile.balance || 0) : 0;
+
+  if (type === 'airtime' || type === 'data') {
+    const phoneEl = document.getElementById('srv-phone');
+    if (phoneEl && !isValidNGPhone(phoneEl.value)) {
+      return showToast('Enter a valid 11-digit phone number (e.g. 08012345678)');
+    }
+  }
+  if ((type === 'cable' || type === 'electricity') && !state.customerVerified) {
+    return showToast('Please wait for the account to verify first');
+  }
+
+  let amount = 0;
+  if (type === 'data' || type === 'cable') {
+    if (!state.selectedPlan) return showToast('Please select a plan');
+    amount = state.selectedPlan.price;
+  } else {
+    amount = parseFloat(document.getElementById('srv-amount').value);
+    if (isNaN(amount) || amount < 50) return showToast('Min amount is ₦50');
+  }
+  if (amount > balance) return showToast('Insufficient balance');
+  openModal('pin-modal');
+};
+
+window.confirmTransaction = async () => {
+  if (isBtnBusy('btn-confirm-pin')) return; // double-tap guard
+  const pin = document.getElementById('pin-input').value;
+  if (pin.length !== 4) return showToast('Enter 4-digit PIN');
+
+  setLoading('btn-confirm-pin', true, 'Processing...');
+  try {
+    const type = state.currentService;
+    let payload = { type, pin };
+
+    if (type === 'airtime') {
+      const net = networks.find(n => n.id === state.selectedNetwork);
+      const phone = document.getElementById('srv-phone').value.trim();
+      payload = { ...payload, serviceID: net.airtimeService, phone, billersCode: phone,
+        amount: parseFloat(document.getElementById('srv-amount').value), desc: `${net.name} Airtime` };
+    } else if (type === 'data') {
+      const net = networks.find(n => n.id === state.selectedNetwork);
+      const phone = document.getElementById('srv-phone').value.trim();
+      payload = { ...payload, serviceID: net.dataService, phone, billersCode: phone,
+        variation_code: state.selectedPlan.variation_code, amount: state.selectedPlan.price,
+        desc: `${net.name} ${state.selectedPlan.name} Data` };
+    } else if (type === 'cable') {
+      const provider = cableProviders.find(p => p.id === state.selectedProvider);
+      const billersCode = document.getElementById('srv-billerscode').value.trim();
+      payload = { ...payload, serviceID: state.selectedProvider, billersCode,
+        variation_code: state.selectedPlan.variation_code, amount: state.selectedPlan.price,
+        desc: `${provider.name} ${state.selectedPlan.name}` };
+    } else if (type === 'electricity') {
+      const provider = electricityProviders.find(p => p.id === state.selectedProvider);
+      const billersCode = document.getElementById('srv-billerscode').value.trim();
+      const amount = parseFloat(document.getElementById('srv-amount').value);
+      payload = { ...payload, serviceID: state.selectedProvider, billersCode, billType: state.billType,
+        amount, desc: `${provider.name} (${state.billType})` };
+    }
+
+    const result = await callPurchaseService(payload);
+    closeModal('pin-modal');
+    document.getElementById('pin-input').value = '';
+    const statusMsg = result.data.status === 'pending'
+      ? `${payload.desc} is processing — check History shortly.`
+      : `${payload.desc} successful!`;
+    document.getElementById('success-msg').innerText = statusMsg;
+    openModal('success-modal');
+  } catch (e) { showToast(e.message); } finally { setLoading('btn-confirm-pin', false); }
+};
+
+// --- Transactions: list, search, filter, receipts ---
+function renderTransactions() {
+  const container = document.getElementById('txn-list');
+  if (state.txnUnsub) { state.txnUnsub(); }
+  container.innerHTML = '<div class="empty-state">Loading...</div>';
+  const q = query(collection(db, 'transactions'), where('uid', '==', state.user.uid), orderBy('createdAt', 'desc'), limit(50));
+  state.txnUnsub = onSnapshot(q, (qs) => {
+    state.allTxns = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+    state.txnMap = {};
+    state.allTxns.forEach(t => { state.txnMap[t.id] = t; });
+    applyTxnFilters();
+  });
+}
+
+window.setTxnFilter = (filter) => {
+  state.txnFilter = filter;
+  document.querySelectorAll('.txn-filter-chip').forEach(chip => chip.classList.toggle('active', chip.getAttribute('data-filter') === filter));
+  applyTxnFilters();
+};
+
+window.filterTransactions = (term) => {
+  state.txnSearch = (term || '').toLowerCase();
+  applyTxnFilters();
+};
+
+function applyTxnFilters() {
+  const container = document.getElementById('txn-list');
+  let list = state.allTxns;
+  if (state.txnFilter !== 'all') list = list.filter(t => t.type === state.txnFilter);
+  if (state.txnSearch) list = list.filter(t => (t.desc || '').toLowerCase().includes(state.txnSearch));
+
+  if (list.length === 0) { container.innerHTML = '<div class="empty-state">No transactions found</div>'; return; }
+
+  container.innerHTML = list.map(t => {
+    const date = t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toLocaleString() : '';
+    return `<div class="txn-item" onclick="openReceipt('${t.id}')">
+      <div><div class="txn-item-desc">${t.desc}</div><div class="txn-item-date">${date}</div></div>
+      <div><div class="txn-item-amount">-₦${t.amount}</div><div class="txn-item-status">${t.status}</div></div>
+    </div>`;
+  }).join('');
+}
+
+window.openReceipt = (id) => {
+  const t = state.txnMap[id];
+  if (!t) return;
+  state.currentReceiptId = id;
+  const date = t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toLocaleString() : 'Just now';
+  document.getElementById('receipt-amount').innerText = `₦${t.amount}`;
+  document.getElementById('receipt-desc').innerText = t.desc;
+  document.getElementById('receipt-ref').innerText = id.slice(0, 10).toUpperCase();
+  document.getElementById('receipt-date').innerText = date;
+  const statusText = (t.status || 'success').toUpperCase();
+  document.getElementById('receipt-status').innerText = statusText;
+  document.getElementById('receipt-status-row').innerText = t.status || 'success';
+  openModal('receipt-modal');
+};
+
+window.shareReceipt = async () => {
+  const card = document.getElementById('receipt-card');
+  try {
+    const canvas = await html2canvas(card, { backgroundColor: getComputedStyle(document.body).getPropertyValue('--card-bg') || '#ffffff', scale: 2 });
+    canvas.toBlob(async (blob) => {
+      if (!blob) return showToast('Could not generate receipt image');
+      const fileName = `receipt-${state.currentReceiptId || 'txn'}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Payment Receipt' });
+          return;
+        } catch (shareErr) { /* fall through to download */ }
+      }
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      showToast('Receipt saved!');
+    });
+  } catch (e) { showToast('Could not generate receipt image'); }
+};
+</script>
+</body>
+</html>
